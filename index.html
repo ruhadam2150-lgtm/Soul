@@ -1,222 +1,237 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gezegen Kâşifi</title>
-<style>
-:root{--bg:#060a18;--panel:#0f1630;--line:#2a3470;--txt:#e9edff;--mut:#8c97cf;--acc:#5de4ff;--ok:#6dffb0;--warn:#ffb347}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;color:var(--txt);font-family:"Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#1b2670,var(--bg) 65%) fixed}
-main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:1fr 1fr}
-header{grid-column:1/-1;text-align:center;padding-top:8px}
-h1{margin:0;font-size:1.6rem;letter-spacing:.5px}
-.stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:8px;color:var(--mut);font-size:.95rem}
-.stats b{color:var(--txt);font-size:1.15rem}
-#k{font-size:2.2rem;color:var(--acc)}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-h2{margin:0 0 10px;font-size:1.05rem;color:var(--acc)}
-.hero{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;position:relative;overflow:hidden}
-#orb{width:200px;height:200px;border-radius:50%;border:0;cursor:pointer;font-size:5.5rem;background:radial-gradient(circle at 32% 30%,#7be9ff,#3b5bdb 55%,#1a1f5e);box-shadow:0 0 50px #3b5bdb88,inset -14px -14px 30px #0008;transition:transform .08s;position:relative}
-#orb::after{content:"";position:absolute;inset:-18px -40px;border:2px solid #5de4ff44;border-radius:50%;transform:rotate(-18deg);pointer-events:none}
-#orb:active{transform:scale(.94)}
-.hint{margin-top:26px;color:var(--mut);font-size:.9rem}
-.fl{position:absolute;color:var(--ok);font-weight:bold;pointer-events:none;animation:up .8s forwards}
-@keyframes up{to{transform:translateY(-60px);opacity:0}}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row small{display:block;color:var(--mut);margin-top:2px}
-.lv{color:var(--warn);font-size:.85rem;margin-left:4px}
-button{font:inherit}
-.buy{background:#1c2766;color:var(--txt);border:1px solid var(--acc);border-radius:9px;padding:8px 12px;cursor:pointer;min-width:112px;white-space:nowrap}
-.buy:hover:not(:disabled){background:#27358a}
-.buy:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line)}
-.done .buy{border-color:var(--ok);color:var(--ok);opacity:1}
-footer{grid-column:1/-1;text-align:center}
-#adm{background:none;border:0;color:var(--mut);cursor:pointer;font-size:.8rem}
-.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-.box{background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:18px;width:100%;max-width:400px}
-.box label{display:block;margin:10px 0 4px;color:var(--mut);font-size:.9rem}
-.box input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#080d24;color:var(--txt);font:inherit}
-.box .buy{margin-top:8px;width:100%}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2766;border:1px solid var(--ok);padding:9px 16px;border-radius:10px;z-index:10}
-@media(max-width:700px){main{grid-template-columns:1fr}.hero{grid-row:auto;min-height:300px}}
-@media(prefers-reduced-motion:reduce){.fl{animation:none;display:none}}
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <h1>Gezegen Kâşifi</h1>
-    <div class="stats">
-      <div>Kristal<br><span id="k">0</span></div>
-      <div>Saniyede<br><b id="ps">0</b></div>
-      <div>Tıklama başına<br><b id="pc">1</b></div>
-    </div>
-  </header>
+// SoulPoint - tek dosya (sunucu + oyun). Ayarlar için README.md'ye bak. Node 18+, npm kurulumu yok.
+const http = require("http"), crypto = require("crypto"), fs = require("fs");
+const PORT = process.env.PORT || 3000, CID = process.env.GOOGLE_CLIENT_ID || "";
+const ADMIN_PASS = process.env.ADMIN_PASSWORD; // şifre koda yazılmaz, ortam değişkeniyle verilir
+if (!ADMIN_PASS) { console.error("ADMIN_PASSWORD ortam değişkeni gerekli."); process.exit(1); }
+const FILE = process.env.DATA_FILE || __dirname + "/data.json";
 
-  <section class="hero" id="hero">
-    <button id="orb" aria-label="Kristal topla">🪐</button>
-    <div class="hint">Gezegene tıkla, kristal topla.</div>
-  </section>
+let db = { secret: crypto.randomBytes(32).toString("hex"), users: {} }, dirty = true;
+try { db = JSON.parse(fs.readFileSync(FILE, "utf8")); dirty = false; } catch (e) {}
+const save = () => { if (!dirty) return; dirty = false; try { fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE); } catch (e) { console.error(e); } };
+setInterval(save, 5000);
+["SIGINT", "SIGTERM"].forEach(s => process.on(s, () => { save(); process.exit(); }));
 
-  <section><h2>Yükseltmeler</h2><div id="ups"></div></section>
-  <section><h2>Gezegenler</h2><div id="pls"></div></section>
-
-  <footer><button id="adm">⚙ Admin</button></footer>
-</main>
-
-<div class="modal" id="modal" hidden>
-  <div class="box">
-    <div id="lg">
-      <h2>Admin girişi</h2>
-      <label for="pw">Şifre</label>
-      <input id="pw" type="password" autocomplete="off">
-      <button class="buy" id="login">Giriş yap</button>
-    </div>
-    <div id="tools" hidden>
-      <h2>Admin paneli</h2>
-      <label for="amt">Kristal ekle</label>
-      <input id="amt" type="number" value="10000">
-      <button class="buy" id="addk">Kristal ekle</button>
-      <label for="mul">Kazanç çarpanı (1 = normal)</label>
-      <input id="mul" type="number" step="0.1" min="0">
-      <button class="buy" id="setm">Çarpanı kaydet</button>
-      <label for="gr">Fiyat artış oranı (1.25 = her alımda %25)</label>
-      <input id="gr" type="number" step="0.01" min="1.01" max="3">
-      <button class="buy" id="setg">Oranı kaydet</button>
-      <button class="buy" id="unlock">Tüm gezegenleri aç</button>
-      <button class="buy" id="reset">Oyunu sıfırla</button>
-    </div>
-    <button class="buy" id="close" style="margin-top:14px">Kapat</button>
-  </div>
-</div>
-
-<script>
-// Admin şifresini burada değiştir. Not: tarayıcıda çalışan bir kod gerçek güvenlik sağlamaz.
-const ADMIN_PASS = "degistir123";
-const KEY = "gezegen_kasifi_v1";
-
+// ---- Katalog (fiyatlar her yükseltmede base * g^seviye ile artar) ----
 const UP = [
-  {id:"click", name:"Tarama Gücü",    desc:"+1 kristal / tık",  base:15},
-  {id:"probe", name:"Otomatik Sonda", desc:"+1 kristal / sn",   base:50},
-  {id:"drill", name:"Lazer Matkap",   desc:"+8 kristal / sn",   base:600},
-  {id:"mult",  name:"Reaktör",        desc:"Tüm kazanç +%10",   base:2500}
-];
-const PL = [
-  {id:"moon",   n:"Ay",         e:"🌙", cost:100,     ps:2},
-  {id:"mars",   n:"Mars",       e:"🔴", cost:1200,    ps:15},
-  {id:"venus",  n:"Venüs",      e:"🟠", cost:9000,    ps:90},
-  {id:"europa", n:"Europa",     e:"🧊", cost:60000,   ps:520},
-  {id:"titan",  n:"Titan",      e:"🪐", cost:400000,  ps:3200},
-  {id:"kepler", n:"Kepler-22b", e:"🌍", cost:3000000, ps:21000}
-];
+  { id: "click", n: "Ruh Odağı", d: "+1 SP / tık", base: 25, g: 1.5 },
+  { id: "probe", n: "Ay Sondası", d: "+0.5 SP / sn", base: 60, g: 1.45, ps: .5 },
+  { id: "mars", n: "Mars Madeni", d: "+4 SP / sn", base: 700, g: 1.5, ps: 4 },
+  { id: "titan", n: "Titan Reaktörü", d: "+30 SP / sn", base: 9000, g: 1.55, ps: 30 },
+  { id: "mult", n: "Kozmik Rezonans", d: "Tüm kazanç +%8", base: 4000, g: 1.8 }];
+const IT = [
+  { id: "lamp", n: "Ruh Feneri", d: "Tık kazancı +%20", cost: 1500, click: .2 },
+  { id: "cloak", n: "Gölge Pelerini", d: "Pasif kazanç +%20", cost: 6000, ps: .2 },
+  { id: "orb", n: "Kadim Küre", d: "Tüm kazanç +%15", cost: 30000, all: .15 },
+  { id: "crown", n: "Yıldız Tacı", d: "Tüm kazanç +%40", cost: 250000, all: .4 }];
+const CH = [
+  { id: "kasif", n: "Kâşif Ayla", e: "🧑‍🚀", d: "Başlangıç karakteri", cost: 0 },
+  { id: "golge", n: "Gölge Avcısı", e: "🥷", d: "Tık kazancı +%25", cost: 20000, click: .25 },
+  { id: "kahin", n: "Yıldız Kâhini", e: "🔮", d: "Pasif kazanç +%30", cost: 80000, ps: .3 },
+  { id: "king", n: "Ruh Kralı", e: "👑", d: "Tüm kazanç +%75 (sadece admin verir)", cost: 0, all: .75 }];
 
-const $ = id => document.getElementById(id);
-const def = () => ({k:0, lv:{click:0,probe:0,drill:0,mult:0}, pl:{}, adm:1, g:1.25});
-let s = def();
-try { const r = localStorage.getItem(KEY); if (r) s = Object.assign(def(), JSON.parse(r)); } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} };
+// ---- Oturum ----
+const sha = s => crypto.createHash("sha256").update(String(s)).digest();
+const eq = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
+const sig = v => crypto.createHmac("sha256", db.secret).update(v).digest("base64url");
+const mk = (u, h) => { const p = Buffer.from(JSON.stringify({ u, e: Date.now() + h * 36e5 })).toString("base64url"); return p + "." + sig(p); };
+const rd = t => { try { const [p, s] = String(t).split("."); if (!eq(s, sig(p))) return; const o = JSON.parse(Buffer.from(p, "base64url")); if (o.e > Date.now()) return o.u; } catch (e) {} };
+const tr = {}, lim = ip => (tr[ip] = (tr[ip] || []).filter(x => Date.now() - x < 9e5)).length >= 5; // admin: 15 dk'da 5 deneme
 
-function fmt(n){
-  if (n < 1000) return Number.isInteger(n) ? String(n) : n.toFixed(1);
-  const sf = ["","K","M","B","T","Qa"];
-  const i = Math.min(Math.floor(Math.log10(n)/3), 5);
-  return (n / 10**(3*i)).toFixed(2) + sf[i];
+// ---- Oyun mantığı (hepsi sunucuda hesaplanır) ----
+const newU = (id, g) => ({ id, pid: crypto.randomBytes(6).toString("hex"), email: g.email, name: (g.given_name || g.email.split("@")[0]).replace(/[<>&"']/g, "").slice(0, 20) || "Kâşif",
+  photo: /^https:\/\//.test(g.picture || "") ? g.picture : "", pv: 1, sp: 0, total: 0, act: 0, t: Date.now(), up: {}, items: [], chars: ["kasif"], ch: "kasif", banned: false });
+const lvl = u => Math.floor(Math.sqrt(u.total / 150)) + 1;
+const price = (u, x) => Math.ceil(x.base * Math.pow(x.g, u.up[x.id] || 0));
+function rates(u) {
+  let a = .08 * (u.up.mult || 0), c = 0, p = 0;
+  u.items.map(i => IT.find(z => z.id === i)).concat(CH.find(z => z.id === u.ch)).forEach(x => { if (x) { a += x.all || 0; c += x.click || 0; p += x.ps || 0; } });
+  return { pc: (1 + (u.up.click || 0)) * (1 + a + c), ps: UP.reduce((s, x) => s + (x.ps || 0) * (u.up[x.id] || 0), 0) * (1 + a + p) };
 }
-const mult  = () => (1 + 0.1*s.lv.mult) * s.adm;
-const perClick = () => (1 + s.lv.click) * mult();
-const perSec = () => (s.lv.probe + 8*s.lv.drill + PL.reduce((a,p) => a + (s.pl[p.id] ? p.ps : 0), 0)) * mult();
-const price = u => Math.ceil(u.base * Math.pow(s.g, s.lv[u.id])); // her alımda fiyat artar
+function tick(u, n) {
+  const now = Date.now(), dt = Math.max(0, (now - u.t) / 1000), r = rates(u); u.t = now;
+  let g = r.ps * Math.min(dt, 7200) * (dt > 30 ? .5 : 1); // çevrimdışıyken en fazla 2 saat, yarı verimle
+  if (dt <= 30) u.act += dt;                               // aktiflik: sayfa açıkken geçen süre
+  n = Math.min(Math.max(0, n | 0), Math.ceil(Math.min(dt, 30) * 12) + 3); // saniyede en fazla ~12 tık
+  g += n * r.pc; u.sp += g; u.total += g; dirty = true;
+}
+const view = u => { const r = rates(u); return { name: u.name, pid: u.pid, pv: u.pv, sp: u.sp, lv: lvl(u), act: u.act, pc: r.pc, ps: r.ps, up: u.up, items: u.items, chars: u.chars, ch: u.ch, pr: Object.fromEntries(UP.map(x => [x.id, price(u, x)])) }; };
 
-function toast(t){
-  const d = document.createElement("div");
-  d.className = "toast"; d.textContent = t;
-  document.body.append(d);
-  setTimeout(() => d.remove(), 2200);
+async function route(p, b, uid, ip) {
+  if (p === "/api/login") {
+    if (!CID) return [500, { e: "Sunucuda GOOGLE_CLIENT_ID ayarlı değil." }];
+    const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(String(b.credential || "")));
+    const g = await r.json().catch(() => ({}));
+    if (!r.ok || g.aud !== CID || g.email_verified !== "true") return [401, { e: "Google girişi doğrulanamadı." }];
+    const u = db.users[g.sub] || (db.users[g.sub] = newU(g.sub, g));
+    if (u.banned) return [403, { e: "ban" }];
+    dirty = true; return [200, { t: mk(g.sub, 720), s: view(u) }];
+  }
+  if (p === "/api/admin/login") {
+    if (lim(ip)) return [429, {}];
+    if (typeof b.password !== "string" || !eq(b.password, ADMIN_PASS)) { tr[ip].push(Date.now()); return [401, {}]; }
+    return [200, { t: mk("ADMIN", 6) }];
+  }
+  if (p === "/api/admin") {
+    if (uid !== "ADMIN") return [401, {}];
+    if (b.op === "list") return [200, { users: Object.values(db.users).map(x => ({ id: x.id, email: x.email, name: x.name, sp: x.sp, lv: lvl(x), banned: x.banned })) }];
+    const t = db.users[b.uid]; if (!t) return [404, {}];
+    if (b.op === "ban") t.banned = true;
+    else if (b.op === "unban") t.banned = false;
+    else if (b.op === "sp") t.sp = Math.max(0, t.sp + (Number(b.n) || 0));
+    else if (b.op === "item" && IT.some(x => x.id === b.id) && !t.items.includes(b.id)) t.items.push(b.id);
+    else if (b.op === "char" && CH.some(x => x.id === b.id) && !t.chars.includes(b.id)) t.chars.push(b.id);
+    else return [400, {}];
+    dirty = true; return [200, { ok: 1 }];
+  }
+  const u = db.users[uid];
+  if (!u) return [401, {}];
+  if (u.banned) return [403, { e: "ban" }];
+  if (p === "/api/sync") { tick(u, b.n); return [200, { s: view(u) }]; }
+  if (p === "/api/buy") {
+    tick(u, 0);
+    if (b.k === "up") { const x = UP.find(z => z.id === b.id), c = x && price(u, x); if (x && u.sp >= c) { u.sp -= c; u.up[x.id] = (u.up[x.id] || 0) + 1; } }
+    else if (b.k === "it") { const x = IT.find(z => z.id === b.id); if (x && !u.items.includes(x.id) && u.sp >= x.cost) { u.sp -= x.cost; u.items.push(x.id); } }
+    else if (b.k === "ch") { const x = CH.find(z => z.id === b.id); if (x && x.cost && !u.chars.includes(x.id) && u.sp >= x.cost) { u.sp -= x.cost; u.chars.push(x.id); } }
+    dirty = true; return [200, { s: view(u) }];
+  }
+  if (p === "/api/equip") { tick(u, 0); if (u.chars.includes(b.id)) u.ch = b.id; dirty = true; return [200, { s: view(u) }]; }
+  if (p === "/api/profile") {
+    const n = String(b.name || "").replace(/[<>&"'\n\r]/g, "").trim().slice(0, 20);
+    if (n.length < 2) return [400, { e: "Ad en az 2 karakter olmalı." }];
+    u.name = n;
+    if (typeof b.photo === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,40000}$/.test(b.photo)) { u.photo = b.photo; u.pv++; }
+    dirty = true; return [200, { s: view(u) }];
+  }
+  if (p === "/api/top") {
+    const k = { sp: x => x.sp, lv: x => x.total, act: x => x.act }[b.k] || (x => x.sp);
+    const a = Object.values(db.users).filter(x => !x.banned).sort((x, y) => k(y) - k(x));
+    const v = x => b.k === "lv" ? lvl(x) : b.k === "act" ? Math.floor(x.act / 60) : Math.floor(x.sp);
+    return [200, { top: a.slice(0, 20).map(x => ({ name: x.name, pid: x.pid, pv: x.pv, me: x === u, v: v(x) })), rank: a.indexOf(u) + 1, n: a.length }];
+  }
+  return [404, {}];
 }
 
-// Arayüzü bir kez kur, sonra yalnızca güncelle
-UP.forEach(u => {
-  const d = document.createElement("div");
-  d.className = "row";
-  d.innerHTML = `<div><b>${u.name}</b><span class="lv" id="lv_${u.id}"></span><small>${u.desc}</small></div><button class="buy" id="b_${u.id}"></button>`;
-  $("ups").append(d);
-  $("b_" + u.id).onclick = () => {
-    const p = price(u);
-    if (s.k >= p) { s.k -= p; s.lv[u.id]++; upd(); save(); }
-  };
-});
-PL.forEach(p => {
-  const d = document.createElement("div");
-  d.className = "row"; d.id = "r_" + p.id;
-  d.innerHTML = `<div><b>${p.e} ${p.n}</b><small>+${fmt(p.ps)} kristal / sn</small></div><button class="buy" id="p_${p.id}"></button>`;
-  $("pls").append(d);
-  $("p_" + p.id).onclick = () => {
-    if (!s.pl[p.id] && s.k >= p.cost) { s.k -= p.cost; s.pl[p.id] = 1; toast(p.n + " keşfedildi!"); upd(); save(); }
-  };
-});
+http.createServer(async (req, res) => {
+  const send = (c, o, h) => { res.writeHead(c, h || { "Content-Type": "application/json" }); res.end(typeof o === "string" || Buffer.isBuffer(o) ? o : JSON.stringify(o)); };
+  try {
+    const url = req.url.split("?")[0];
+    if (req.method === "GET") {
+      if (url === "/") return send(200, PAGE, { "Content-Type": "text/html; charset=utf-8" });
+      if (url.startsWith("/p/")) {
+        const u = Object.values(db.users).find(x => x.pid === url.slice(3));
+        if (!u || !u.photo) return send(404, "");
+        if (u.photo.startsWith("data:")) return send(200, Buffer.from(u.photo.split(",")[1], "base64"), { "Content-Type": "image/jpeg", "Cache-Control": "public,max-age=300" });
+        return send(302, "", { Location: u.photo });
+      }
+      return send(404, "");
+    }
+    let s = ""; for await (const c of req) { s += c; if (s.length > 6e4) return send(413, {}); }
+    const [c, o] = await route(url, JSON.parse(s || "{}"), rd((req.headers.authorization || "").slice(7)), req.socket.remoteAddress);
+    send(c, o);
+  } catch (e) { console.error(e); send(500, { e: "Sunucu hatası" }); }
+}).listen(PORT, () => console.log("SoulPoint http://localhost:" + PORT + (CID ? "" : "  (GOOGLE_CLIENT_ID yok, giriş çalışmaz)")));
 
-function upd(){
-  $("k").textContent = fmt(Math.floor(s.k));
-  $("ps").textContent = fmt(perSec());
-  $("pc").textContent = fmt(perClick());
-  UP.forEach(u => {
-    const p = price(u), b = $("b_" + u.id);
-    $("lv_" + u.id).textContent = " Sv." + s.lv[u.id];
-    b.textContent = "🔷 " + fmt(p);
-    b.disabled = s.k < p;
-  });
-  PL.forEach(p => {
-    const b = $("p_" + p.id), on = !!s.pl[p.id];
-    $("r_" + p.id).classList.toggle("done", on);
-    b.textContent = on ? "✔ Keşfedildi" : "🔷 " + fmt(p.cost);
-    b.disabled = on || s.k < p.cost;
-  });
+// ---- İstemci (tarayıcıya giden sayfa) ----
+const PAGE = String.raw`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SoulPoint</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--p:#10173a;--l:#2b3577;--t:#eaeeff;--m:#8e99d4;--a:#7be0ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--t);font:15px "Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#222e82,#070a1c 65%) fixed}
+main{max-width:860px;margin:auto;padding:14px}
+h1,h2{margin:0 0 10px;color:var(--a)}h2{font-size:1.05rem;margin-top:16px}
+.c{text-align:center;padding:60px 10px}#gb{display:flex;justify-content:center;margin:18px}#msg{color:#ffb347}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--p);border:1px solid var(--l);border-radius:14px;padding:10px 14px}
+.me{display:flex;align-items:center;gap:10px}.me small,.row small{display:block;color:var(--m)}
+img.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#1c2766}
+.st{display:flex;gap:18px;color:var(--m);font-size:.85rem;text-align:center}.st b{color:var(--t);font-size:1.1rem}#sp{color:var(--a)!important;font-size:1.5rem!important}
+nav,.tb{display:flex;gap:6px;margin:12px 0}nav button,.tb button{flex:1}
+button{font:inherit;color:var(--t);background:#1c2766;border:1px solid var(--l);border-radius:9px;padding:8px 12px;cursor:pointer}
+button.on,.buy:hover:not(:disabled){border-color:var(--a);background:#27358a}button:disabled{opacity:.4;cursor:not-allowed}
+.pn{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--l)}.row>div,.gr{flex:1}
+.lv{color:#ffb347;font-size:.85rem}.rn{width:24px;color:var(--m)}.mine{background:#1c2766;border-radius:8px;padding-left:6px}
+#orb{display:block;margin:20px auto;width:190px;height:190px;border-radius:50%;border:0;font-size:5rem;background:radial-gradient(circle at 32% 30%,#7be9ff,#3b5bdb 55%,#1a1f5e);box-shadow:0 0 50px #3b5bdb88,inset -14px -14px 30px #0008;transition:transform .08s}
+#orb:active{transform:scale(.94)}.hint{text-align:center;color:var(--m)}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--l);background:#080d24;color:var(--t);font:inherit;margin:6px 0}
+#pv{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#1c2766;display:block;margin:8px 0}
+.md{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}
+.bx{background:var(--p);border:1px solid var(--a);border-radius:14px;padding:16px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+.ac{display:flex;gap:4px;flex:0!important}.ac button{padding:5px 8px;font-size:.8rem}
+#adm{background:none;border:0;color:var(--m);display:block;margin:14px auto}
+#ts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c2766;border:1px solid #6dffb0;padding:9px 16px;border-radius:10px;z-index:10}
+</style></head><body><main>
+<div id="lg" class="c"><h1>SoulPoint</h1><p>Gezegenleri keşfet, SoulPoint topla, sıralamada yüksel.</p><div id="gb"></div><p id="msg"></p></div>
+<div id="gm" hidden>
+ <header><div class="me"><img id="av" class="av" alt=""><div><b id="nm"></b><small id="lvl"></small></div></div>
+ <div class="st"><div>SoulPoint<br><b id="sp"></b></div><div>sn başı<br><b id="ps"></b></div><div>tık başı<br><b id="pc"></b></div></div></header>
+ <nav><button data-t="pl">Keşfet</button><button data-t="st">Mağaza</button><button data-t="tp">Sıralama</button><button data-t="pf">Profil</button></nav>
+ <div id="pl" class="pn"><button id="orb" aria-label="SoulPoint topla">🪐</button><p class="hint">Gezegene tıkla, SoulPoint topla.</p></div>
+ <div id="st" class="pn" hidden><h2 style="margin-top:0">Yükseltmeler</h2><div id="ups"></div><h2>Eşyalar</h2><div id="its"></div><h2>Karakterler</h2><div id="chs"></div></div>
+ <div id="tp" class="pn" hidden><div class="tb"><button data-lb="sp" class="on">SoulPoint</button><button data-lb="lv">Seviye</button><button data-lb="act">Aktiflik</button></div><div id="lb"></div><p id="rk" class="hint"></p></div>
+ <div id="pf" class="pn" hidden><h2 style="margin-top:0">Profil</h2><label for="pn">Görünen ad</label><input id="pn" maxlength="20"><label for="fi">Profil fotoğrafı</label><img id="pv" alt=""><input id="fi" type="file" accept="image/*"><button id="sv" class="on">Kaydet</button></div>
+</div>
+<button id="adm" aria-label="Admin">⚙</button></main>
+<div id="md" class="md" hidden><div class="bx">
+ <div id="al"><h2>Admin girişi</h2><input id="ap" type="password" placeholder="Şifre"><button id="ago" class="on">Giriş yap</button></div>
+ <div id="at" hidden><h2>Admin paneli</h2><input id="gn" type="number" placeholder="Verilecek SP miktarı"><select id="gk"></select><div id="ul"></div></div>
+ <button id="ax" style="margin-top:12px">Kapat</button></div></div>
+<div id="ts" hidden></div>
+<script>
+const CID="__CID__",CAT=__CAT__;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fmt=n=>{n=Math.floor(n);if(n<1e3)return""+n;const k=["","K","M","B","T","Qa"],i=Math.min(Math.floor(Math.log10(n)/3),5);return(n/Math.pow(10,3*i)).toFixed(2)+k[i]};
+let T=localStorage.getItem("t")||"",AT="",S=null,pend=0,lbk="sp",last="",ph="",dead=0,tt,on=0;
+const toast=t=>{$("ts").textContent=t;$("ts").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("ts").hidden=true,2200)};
+async function api(p,b,tok){
+ try{const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(tok===undefined?T:tok)},body:JSON.stringify(b||{})});
+  const o=await r.json().catch(()=>({}));o.status=r.status;
+  if(o.e==="ban"){ban();return{}}
+  if(r.status===401&&tok===undefined){T="";localStorage.removeItem("t");location.reload();return{}}
+  return o}catch(e){return{e:"Bağlantı hatası"}}
 }
-
-$("orb").addEventListener("click", e => {
-  s.k += perClick();
-  const f = document.createElement("span"), r = $("hero").getBoundingClientRect();
-  f.className = "fl"; f.textContent = "+" + fmt(perClick());
-  f.style.left = (e.clientX - r.left - 10) + "px";
-  f.style.top = (e.clientY - r.top - 20) + "px";
-  $("hero").append(f);
-  f.addEventListener("animationend", () => f.remove());
-  upd();
-});
-
-let last = performance.now(), t5 = 0;
-setInterval(() => {
-  const now = performance.now(), dt = (now - last) / 1000;
-  last = now; t5 += dt;
-  s.k += perSec() * dt;
-  upd();
-  if (t5 > 5) { t5 = 0; save(); }
-}, 100);
-
-// Admin paneli
-$("adm").onclick = () => { $("modal").hidden = false; $("pw").value = ""; };
-$("close").onclick = () => { $("modal").hidden = true; $("lg").hidden = false; $("tools").hidden = true; };
-$("login").onclick = () => {
-  if ($("pw").value === ADMIN_PASS) {
-    $("lg").hidden = true; $("tools").hidden = false;
-    $("mul").value = s.adm; $("gr").value = s.g;
-  } else toast("Şifre yanlış.");
-};
-$("addk").onclick  = () => { s.k += Number($("amt").value) || 0; upd(); save(); toast("Kristal eklendi."); };
-$("setm").onclick  = () => { s.adm = Math.max(0, Number($("mul").value) || 1); upd(); save(); toast("Çarpan kaydedildi."); };
-$("setg").onclick  = () => { s.g = Math.min(3, Math.max(1.01, Number($("gr").value) || 1.25)); upd(); save(); toast("Oran kaydedildi."); };
-$("unlock").onclick = () => { PL.forEach(p => s.pl[p.id] = 1); upd(); save(); toast("Tüm gezegenler açıldı."); };
-let rs = false;
-$("reset").onclick = () => {
-  if (!rs) { rs = true; $("reset").textContent = "Emin misin? Tekrar tıkla"; setTimeout(() => { rs = false; $("reset").textContent = "Oyunu sıfırla"; }, 3000); return; }
-  s = def(); rs = false; $("reset").textContent = "Oyunu sıfırla"; upd(); save(); toast("Oyun sıfırlandı.");
-};
-$("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("login").click(); });
-
-upd();
-</script>
-</body>
-</html>
+function ban(){dead=1;T="";localStorage.removeItem("t");$("gm").hidden=true;$("lg").hidden=false;$("msg").textContent="Bu hesap banlandı.";if(!$("gb").childElementCount)gInit()}
+function gInit(){
+ if(!CID){$("msg").textContent="Sunucuda GOOGLE_CLIENT_ID ayarlı değil.";return}
+ if(!window.google){$("msg").textContent="Google girişi yüklenemedi.";return}
+ google.accounts.id.initialize({client_id:CID,callback:async r=>{const o=await api("/api/login",{credential:r.credential},"");if(o.t){T=o.t;localStorage.setItem("t",T);start(o.s)}else if(!dead)$("msg").textContent=o.e||"Giriş başarısız."}});
+ google.accounts.id.renderButton($("gb"),{theme:"filled_blue",size:"large"})
+}
+window.onload=async()=>{if(T){const o=await api("/api/sync",{n:0});if(o.s)return start(o.s);if(dead)return}gInit()};
+function start(s){S=s;dead=0;$("lg").hidden=true;$("gm").hidden=false;rd();tab("pl");
+ if(!on){on=1;setInterval(loop,100);setInterval(sync,2000);setInterval(()=>{if(!$("tp").hidden)top()},1e4)}}
+function loop(){if(dead||!S)return;S.sp+=S.ps/10;$("sp").textContent=fmt(S.sp);document.querySelectorAll("[data-c]").forEach(b=>b.disabled=S.sp<+b.dataset.c)}
+async function sync(){if(dead||document.hidden)return;const n=pend;pend=0;const o=await api("/api/sync",{n});if(o.s){S=o.s;rd()}else pend+=n}
+function rd(){
+ $("nm").textContent=S.name;$("lvl").textContent="Seviye "+S.lv+" · "+Math.floor(S.act/60)+" dk aktif";$("pc").textContent=fmt(S.pc);$("ps").textContent=fmt(S.ps);
+ const u="/p/"+S.pid+"?"+S.pv;if($("av").dataset.u!==u){$("av").dataset.u=u;$("av").hidden=false;$("av").onerror=function(){this.hidden=true};$("av").src=u}
+ const c=CAT.CH.find(x=>x.id===S.ch);$("orb").textContent=c?c.e:"🪐";
+ const k=JSON.stringify([S.up,S.items,S.chars,S.ch]);if(k!==last){last=k;store()}
+}
+const row=(n,d,c,k,id,lab,off)=>'<div class="row"><div><b>'+n+'</b><small>'+d+'</small></div><button class="buy" data-k="'+k+'" data-id="'+id+'"'+(c?' data-c="'+c+'"':'')+(off?' disabled':'')+'>'+(lab||'🔷 '+fmt(c))+'</button></div>';
+function store(){
+ $("ups").innerHTML=CAT.UP.map(x=>row(x.n+' <span class="lv">Sv.'+(S.up[x.id]||0)+'</span>',x.d,S.pr[x.id],"up",x.id)).join("");
+ $("its").innerHTML=CAT.IT.map(x=>S.items.includes(x.id)?row(x.n,x.d,0,"it",x.id,"✔ Sahipsin",1):row(x.n,x.d,x.cost,"it",x.id)).join("");
+ $("chs").innerHTML=CAT.CH.filter(x=>x.cost||S.chars.includes(x.id)).map(x=>S.chars.includes(x.id)?row(x.e+" "+x.n,x.d,0,"eq",x.id,S.ch===x.id?"✔ Seçili":"Seç",S.ch===x.id):row(x.e+" "+x.n,x.d,x.cost,"ch",x.id)).join("");
+}
+$("gm").addEventListener("click",async e=>{const b=e.target.closest(".buy");if(!b)return;const k=b.dataset.k;
+ const o=await api(k==="eq"?"/api/equip":"/api/buy",{k,id:b.dataset.id});if(o.s){S=o.s;rd()}else if(o.e)toast(o.e)});
+$("orb").onclick=()=>{if(S){S.sp+=S.pc;pend++}};
+function tab(t){["pl","st","tp","pf"].forEach(i=>$(i).hidden=i!==t);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+ if(t==="tp")top();if(t==="pf")$("pn").value=S.name}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll("[data-lb]").forEach(b=>b.onclick=()=>{lbk=b.dataset.lb;document.querySelectorAll("[data-lb]").forEach(x=>x.classList.toggle("on",x===b));top()});
+async function top(){const o=await api("/api/top",{k:lbk});if(!o.top)return;
+ $("lb").innerHTML=o.top.map((x,i)=>'<div class="row'+(x.me?' mine':'')+'"><span class="rn">'+(i+1)+'</span><img class="av" alt="" src="/p/'+x.pid+'?'+x.pv+'" onerror="this.hidden=1"><b class="gr">'+esc(x.name)+'</b><span>'+(lbk==="lv"?"Sv. "+x.v:lbk==="act"?x.v+" dk":fmt(x.v)+" SP")+'</span></div>').join("");
+ $("rk").textContent="Senin sıran: "+o.rank+" / "+o.n}
+$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+ im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);ph=c.toDataURL("image/jpeg",.75);$("pv").src=ph};
+ im.src=URL.createObjectURL(f)};
+$("sv").onclick=async()=>{const o=await api("/api/profile",{name:$("pn").value,photo:ph});if(o.s){ph="";S=o.s;rd();toast("Profil kaydedildi.")}else toast(o.e||"Kaydedilemedi.")};
+// Admin
+$("adm").onclick=()=>$("md").hidden=false;
+$("ax").onclick=()=>$("md").hidden=true;
+$("ago").onclick=async()=>{const o=await api("/api/admin/login",{password:$("ap").value},"");$("ap").value="";
+ if(!o.t)return toast(o.status===429?"Çok fazla deneme. 15 dakika bekle.":"Şifre yanlış.");
+ AT=o.t;$("al").hidden=true;$("at").hidden=false;
+ $("gk").innerHTML=CAT.IT.map(x=>'<option value="it:'+x.id+'">Eşya: '+x.n+'</option>').conca

@@ -5,54 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yıldız Tozu Tıklayıcı</title>
 <style>
-  :root{
-    --bg:#050818; --panel:#0e1430cc; --line:#2a3566; --txt:#e8ecff; --mut:#8e9acb;
-    --acc:#ffd166; --ok:#5eead4;
-  }
+  :root{--bg:#050818;--panel:#0e1430cc;--line:#2a3566;--txt:#e8ecff;--mut:#8e9acb;--acc:#ffd166;--ok:#5eead4}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{background:var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
-  #stars{position:fixed;inset:0;z-index:0}
-  .app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px;min-height:100vh;max-width:1200px;margin:0 auto}
-  @media(max-width:900px){.app{grid-template-columns:1fr}}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(circle at 20% 25%,#4a1d9a55,transparent 45%),radial-gradient(circle at 80% 75%,#0d5fa855,transparent 45%),radial-gradient(circle at 60% 10%,#a81d6a33,transparent 40%);
+    animation:neb 18s ease-in-out infinite alternate}
+  @keyframes neb{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(70deg)}}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .app{position:relative;z-index:1;display:grid;grid-template-columns:1fr 390px;gap:16px;padding:16px;min-height:100vh;max-width:1250px;margin:0 auto}
+  @media(max-width:920px){.app{grid-template-columns:1fr}}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
-  h1{font-size:1.3rem;text-align:center;letter-spacing:.5px}
+  h1{font-size:1.4rem;text-align:center;letter-spacing:.5px;cursor:pointer;user-select:none;
+    background:linear-gradient(90deg,#ffd166,#ff6b9d,#7c5cff,#5eead4,#ffd166);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
   .stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
   .stat{background:#0a1028;border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:110px}
   .stat b{display:block;font-size:1.15rem;color:var(--acc)}
   .stat span{font-size:.72rem;color:var(--mut)}
-  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
-  #planetName{font-size:1.1rem;font-weight:600}
-  #planetBox{position:relative;width:260px;height:260px;display:grid;place-items:center}
-  #planet{width:220px;height:220px;border-radius:50%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
-    transition:transform .08s;animation:float 5s ease-in-out infinite;position:relative;overflow:hidden}
-  #planet:active{transform:scale(.94)}
-  #planet::after{content:"";position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 70% 75%,rgba(0,0,0,.55),transparent 60%)}
-  #planet .band{position:absolute;left:-10%;width:120%;height:14%;background:rgba(255,255,255,.12);filter:blur(3px)}
-  #ring{position:absolute;width:340px;height:90px;border:8px solid rgba(255,255,255,.35);border-radius:50%;
-    transform:rotate(-18deg);pointer-events:none;display:none;box-shadow:0 0 12px rgba(255,255,255,.2)}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
+  #planetName{font-size:1.15rem;font-weight:700;text-shadow:0 0 12px #7c5cff}
+
+  /* ---- gezegen sahnesi ---- */
+  #planetBox{position:relative;width:420px;height:420px;display:grid;place-items:center}
+  @media(max-width:520px){#planetBox{transform:scale(.78);margin:-46px 0}}
+  #planet{width:200px;height:200px;border-radius:50%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    position:relative;z-index:2;overflow:hidden;animation:float 5s ease-in-out infinite;transition:transform .08s}
+  #planet:active{transform:scale(.93)}
+  #planet::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 70% 75%,rgba(0,0,0,.6),transparent 62%),radial-gradient(circle at 28% 25%,rgba(255,255,255,.28),transparent 35%)}
+  #planet.warp{animation:float 5s ease-in-out infinite,warp .9s ease-out}
   @keyframes float{0%,100%{translate:0 -6px}50%{translate:0 6px}}
-  .pets{min-height:34px;font-size:1.4rem;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:480px}
-  .pets span{display:inline-block;animation:hop 1.6s ease-in-out infinite}
-  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  .float{position:fixed;pointer-events:none;z-index:50;font-weight:700;color:var(--acc);text-shadow:0 0 6px #000;
-    animation:up .9s ease-out forwards;font-size:1.2rem}
-  .float.crit{color:#ff6b9d;font-size:1.7rem}
-  @keyframes up{to{transform:translateY(-70px);opacity:0}}
+  @keyframes warp{from{transform:scale(0) rotate(-200deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  #ringB,#ringF{position:absolute;left:50%;top:50%;width:340px;height:92px;margin:-46px 0 0 -170px;border:9px solid;border-radius:50%;
+    transform:rotate(-20deg);display:none;pointer-events:none}
+  #ringB{z-index:1}
+  #ringF{z-index:3;clip-path:inset(50% 0 0 0)}
+  #orbit,#moons{position:absolute;inset:0;pointer-events:none}
+  #orbit{z-index:4}#moons{z-index:3}
+  .orb,.moon{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit var(--d) linear infinite}
+  .orb .pt{position:absolute;left:var(--r);top:-15px;width:30px;height:30px;margin-left:-15px;animation:counter var(--d) linear infinite;filter:drop-shadow(0 0 5px var(--g))}
+  .orb .pt svg{width:100%;height:100%;animation:hop 1.6s ease-in-out infinite}
+  .moon .mn{position:absolute;left:var(--r);width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#9aa4c4 55%,#454d6b);box-shadow:0 0 8px #fff6}
+  @keyframes orbit{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) + 360deg))}}
+  @keyframes counter{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(calc(var(--a) * -1 - 360deg))}}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+  /* ---- gezegen süsleri ---- */
+  .deco{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+  .deco i{display:block}
+  .cl{position:absolute;left:0;background:rgba(255,255,255,.6);border-radius:50%;filter:blur(4px);animation:drift linear infinite}
+  .land{position:absolute;left:0;filter:blur(1px);animation:drift linear infinite}
+  @keyframes drift{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
+  .bd{position:absolute;left:-10%;width:120%;animation:sway 6s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+  .eye{position:absolute;border-radius:50%;background:radial-gradient(circle,#ff9ad0,#a23bd0 60%,transparent 72%);animation:glow 3s ease-in-out infinite alternate}
+  .crk{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 4px #ff9d2e);animation:glow 2.2s ease-in-out infinite alternate}
+  @keyframes glow{from{opacity:.5}to{opacity:1}}
+  .cr{position:absolute;clip-path:polygon(50% 0,100% 38%,76% 100%,24% 100%,0 38%);animation:glow 1.8s ease-in-out infinite alternate}
+  .tw{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:glow 1.4s ease-in-out infinite alternate}
+  .pl{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff6b0,rgba(255,150,0,0) 70%);animation:flick 1.4s ease-in-out infinite alternate}
+  @keyframes flick{from{transform:scale(.6)}to{transform:scale(1.25)}}
+  .wv{position:absolute;left:0;right:0;top:-20px;bottom:-20px;background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(255,255,255,.2) 14px 20px);animation:wave 2.5s linear infinite}
+  @keyframes wave{to{transform:translateY(20px)}}
+  .mt{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 22px)}
+  .lt{position:absolute;width:6px;height:6px;border-radius:50%;background:#5eead4;box-shadow:0 0 8px #5eead4;animation:glow .9s ease-in-out infinite alternate}
+  .crt{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(0,0,0,.3),rgba(0,0,0,.05) 60%,rgba(255,255,255,.22))}
+  .au{position:absolute;inset:-25%;background:conic-gradient(from 0deg,#5eead4,#7c5cff,#ff7ad9,#5eead4);filter:blur(16px);opacity:.8;animation:spin 14s linear infinite}
+  .ec{position:absolute;inset:0;border-radius:50%;box-shadow:inset -16px 0 30px rgba(255,209,102,.9),inset 10px 0 22px rgba(0,0,0,.9)}
+  .bh{position:absolute;inset:-4%;background:conic-gradient(from 0deg,#000,#ff8a00,#fff2c2,#ff4d00,#000,#ff8a00,#000);
+    -webkit-mask:radial-gradient(circle,transparent 28%,#000 31%,#000 66%,transparent 71%);mask:radial-gradient(circle,transparent 28%,#000 31%,#000 66%,transparent 71%);
+    animation:spin 5s linear infinite}
+  .bhc{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#000;box-shadow:0 0 25px #000}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---- efektler ---- */
+  .float{position:fixed;pointer-events:none;z-index:50;font-weight:700;color:var(--acc);text-shadow:0 0 6px #000;animation:up .9s ease-out forwards;font-size:1.2rem}
+  .float.crit{color:#ff6b9d;font-size:1.8rem}
+  @keyframes up{to{transform:translateY(-75px);opacity:0}}
+  .pt2{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:49;animation:fly .7s ease-out forwards}
+  @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  #flash{position:fixed;inset:0;background:#ff6b9d;opacity:0;pointer-events:none;z-index:45}
+  #flash.on{animation:fl .3s ease-out}
+  @keyframes fl{from{opacity:.25}to{opacity:0}}
+  #bonus{position:fixed;z-index:40;font-size:2.6rem;cursor:pointer;filter:drop-shadow(0 0 12px gold);display:none;user-select:none;animation:tw2 .6s ease-in-out infinite alternate}
+  @keyframes tw2{from{transform:scale(.85) rotate(-10deg)}to{transform:scale(1.15) rotate(10deg)}}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25308a;padding:8px 16px;border-radius:10px;z-index:60;display:none}
+  #banner{position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#7c5cff,#ff6b9d);padding:8px 14px;text-align:center;z-index:70;display:none;cursor:pointer;font-weight:600}
+
+  /* ---- mağaza ---- */
   .tabs{display:flex;gap:6px;margin-bottom:10px}
   .tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0a1028;color:var(--txt);cursor:pointer;font-size:.85rem}
   .tabs button.on{background:#25308a;border-color:#4f63ff}
-  .list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;padding-right:2px}
+  .list{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto;padding-right:2px}
   .card{display:flex;align-items:center;gap:10px;background:#0a1028;border:1px solid var(--line);border-radius:10px;padding:8px}
-  .card .ic{font-size:1.7rem;width:40px;text-align:center}
+  .card .ic{width:46px;display:grid;place-items:center;flex:none}
   .card .in{flex:1;font-size:.82rem}
   .card .in b{font-size:.92rem}
   .card .in small{color:var(--mut);display:block}
   .card button{padding:7px 10px;border-radius:8px;border:0;background:var(--ok);color:#022;font-weight:700;cursor:pointer;min-width:84px;font-size:.8rem}
+  .card button:not(:disabled){animation:pb 2s infinite}
+  @keyframes pb{0%,100%{box-shadow:0 0 0 0 #5eead400}50%{box-shadow:0 0 10px 2px #5eead466}}
   .card button:disabled{background:#2a3566;color:#7a86b8;cursor:not-allowed}
   .card.active{border-color:var(--acc)}
-  .card .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .card.pop{animation:pop .4s}
+  @keyframes pop{50%{transform:scale(1.04);border-color:#ffd166}}
+  .ic svg.sp{animation:spin 9s linear infinite}
+  .ic svg{filter:drop-shadow(0 0 4px #fff3)}
+  .dot{width:32px;height:32px;border-radius:50%}
   .lb input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0a1028;color:var(--txt);margin-bottom:6px}
   .lb .btn{width:100%;padding:8px;border-radius:8px;border:0;background:var(--acc);font-weight:700;cursor:pointer;margin-bottom:8px}
   .lb ol{list-style:none;font-size:.85rem}
@@ -61,35 +124,48 @@
   .lb small{color:var(--mut)}
   .foot{display:flex;gap:8px;justify-content:center;margin-top:8px}
   .foot button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.75rem}
-  #bonus{position:fixed;z-index:40;font-size:2.4rem;cursor:pointer;filter:drop-shadow(0 0 10px gold);display:none;user-select:none}
-  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25308a;padding:8px 16px;border-radius:10px;z-index:60;display:none}
-  .modal{position:fixed;inset:0;background:#000a;z-index:100;display:none;place-items:center;padding:12px}
-  .modal .box{background:#0e1430;border:1px solid var(--acc);border-radius:14px;padding:16px;width:min(460px,100%);max-height:90vh;overflow:auto}
+
+  /* ---- admin ---- */
+  #adBtn{position:fixed;left:12px;bottom:12px;z-index:80;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#0e1430;font-size:1.2rem;cursor:pointer;opacity:.55}
+  #adBtn:hover{opacity:1}
+  .modal{position:fixed;inset:0;background:#000b;z-index:100;display:none;place-items:center;padding:12px}
+  .modal .box{background:#0e1430;border:1px solid var(--acc);border-radius:14px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto}
   .modal .box input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0a1028;color:var(--txt);margin:4px 0}
   .modal .box button{padding:6px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:700;background:var(--ok);color:#022;margin:2px}
   .modal .box button.red{background:#ff6b6b;color:#200}
   .modal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .adrow{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #1b2450;font-size:.82rem}
+  .sec{margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .sec b{font-size:.85rem}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
+<div id="flash"></div>
 <div id="bonus">⭐</div>
 <div id="toast"></div>
+<div id="banner"></div>
+<button id="adBtn" title="Admin">🛡️</button>
 
 <div id="admin" class="modal"><div class="box">
   <div class="hd"><b>🛡️ Admin Paneli</b><button id="adClose" class="red">✕</button></div>
-  <div id="adLogin">
+  <div id="adSetup" style="display:none;font-size:.85rem;line-height:1.5"></div>
+  <div id="adLogin" style="display:none">
     <input id="adEmail" type="email" placeholder="Admin e-postası" autocomplete="username">
     <input id="adPass" type="password" placeholder="Şifre" autocomplete="current-password">
     <button id="adGo">Giriş yap</button>
     <div id="adErr" style="color:#ff8a8a;font-size:.8rem;margin-top:4px"></div>
   </div>
   <div id="adMain" style="display:none">
-    <div style="margin-bottom:8px">
-      <b style="font-size:.85rem">Kendime yıldız tozu ekle</b>
+    <div class="sec">
+      <b>Kendime yıldız tozu ekle</b>
       <input id="adDust" type="number" placeholder="Miktar (örn. 100000)">
       <button id="adDustGo">Ekle</button>
+    </div>
+    <div class="sec">
+      <b>📢 Tüm oyunculara duyuru</b>
+      <input id="adAnn" maxlength="140" placeholder="Duyuru metni">
+      <button id="adAnnGo">Yayınla</button><button id="adAnnDel" class="red">Duyuruyu kaldır</button>
     </div>
     <div class="hd"><b style="font-size:.85rem">Lider tablosu kayıtları</b>
       <span><button id="adReload">Yenile</button><button id="adClear" class="red">Hepsini sil</button></span></div>
@@ -109,11 +185,13 @@
     <div class="stage">
       <div id="planetName"></div>
       <div id="planetBox">
-        <div id="ring"></div>
-        <div id="planet"><div class="band" style="top:25%"></div><div class="band" style="top:52%"></div><div class="band" style="top:72%"></div></div>
+        <div id="ringB"></div>
+        <div id="moons"></div>
+        <div id="planet"></div>
+        <div id="ringF"></div>
+        <div id="orbit"></div>
       </div>
-      <div class="pets" id="petRow"></div>
-      <small style="color:var(--mut)">Gezegene tıkla! ⭐ gelirse yakala.</small>
+      <small style="color:var(--mut)">Gezegene tıkla! ⭐ gelirse yakala. Petlerin gezegenin etrafında dolanır.</small>
     </div>
   </main>
 
@@ -126,267 +204,38 @@
       </div>
       <div class="list" id="list"></div>
     </section>
-
     <section class="panel lb">
       <b>🏆 Lider Tablosu</b> <small id="lbMode"></small>
       <input id="nick" maxlength="14" placeholder="Takma adın">
       <button class="btn" id="submit">Skorumu Gönder</button>
       <ol id="board"><li><small>Yükleniyor...</small></li></ol>
-      <div class="foot">
-        <button id="refresh">Yenile</button>
-        <button id="reset">Sıfırla</button>
-      </div>
+      <div class="foot"><button id="refresh">Yenile</button><button id="reset">Sıfırla</button></div>
     </section>
   </aside>
 </div>
 
 <script>
 /* ================== AYARLAR ==================
-   Global lider tablosu için Firebase Realtime Database URL'ni yaz.
-   Örn: "https://proje-adi-default-rtdb.firebaseio.com"
-   Boş bırakılırsa skorlar sadece bu tarayıcıda (localStorage) tutulur. */
-const FIREBASE_URL = "";
-/* Admin paneli için (Firebase konsolundan alınır):
-   FIREBASE_API_KEY = Project settings → General → Web API Key
-   ADMIN_UID        = Authentication → Users → admin kullanıcısının User UID'si
+   FIREBASE_URL     : Realtime Database adresi (global lider tablosu + duyuru)
+   FIREBASE_API_KEY : Project settings → General → Web API Key
+   ADMIN_UID        : Authentication → Users → admin kullanıcısının User UID'si
+   ADMIN_EMAIL      : (isteğe bağlı) admin e-postası, girişte otomatik dolar
    ŞİFREYİ BURAYA YAZMA! Şifre sadece Firebase Authentication'da durur. */
+const FIREBASE_URL = "";
 const FIREBASE_API_KEY = "";
 const ADMIN_UID = "";
+const ADMIN_EMAIL = "";
 
-/* ================== VERİ ================== */
-const PLANETS = [
-  {id:"aurora",   name:"Aurora",      mult:1,   cost:0,        c:["#bdf4ff","#3b82f6","#0a1a4a"]},
-  {id:"cinderra", name:"Cinderra",    mult:2,   cost:5e3,      c:["#ffd08a","#f2561d","#3a0a05"]},
-  {id:"glaciem",  name:"Glaciem",     mult:5,   cost:5e4,      c:["#ffffff","#8fd3ff","#25508a"]},
-  {id:"verdantis",name:"Verdantis",   mult:12,  cost:5e5,      c:["#d4ff9a","#2fbf5b","#073a1c"]},
-  {id:"nebulon",  name:"Nebulon",     mult:30,  cost:5e6,      c:["#ffd1fb","#b45cf0","#2a0a52"], ring:true},
-  {id:"void",     name:"Void Prime",  mult:100, cost:1e8,      c:["#9d9dff","#2b1b5e","#000000"], ring:true},
-];
-const PETS = [
-  {id:"hamster", name:"Uzay Hamsteri", emoji:"🐹", cost:25,     cps:0.5},
-  {id:"dog",     name:"Robo-Köpek",    emoji:"🐶", cost:150,    cps:3},
-  {id:"cat",     name:"Kozmik Kedi",   emoji:"🐱", cost:1200,   cps:15},
-  {id:"fox",     name:"Yıldız Tilkisi",emoji:"🦊", cost:1e4,    cps:90},
-  {id:"dragon",  name:"Nebula Ejderi", emoji:"🐉", cost:8e4,    cps:500},
-  {id:"kraken",  name:"Void Kraken",   emoji:"🐙", cost:7e5,    cps:3000},
-];
-const ITEMS = [
-  {id:"drill",   name:"Lazer Matkap",     emoji:"🔫", cost:50,   growth:1.15, desc:"+1 tık gücü / seviye"},
-  {id:"gloves",  name:"Plazma Eldiven",   emoji:"🧤", cost:500,  growth:1.17, desc:"+5 tık gücü / seviye"},
-  {id:"quantum", name:"Kuantum Çekirdek", emoji:"💠", cost:5000, growth:1.2,  desc:"+25 tık gücü / seviye"},
-  {id:"scanner", name:"Şans Tarayıcısı",  emoji:"🔭", cost:300,  growth:1.3,  desc:"+2% kritik şans (x5), maks 25", max:25},
-  {id:"reactor", name:"Pet Reaktörü",     emoji:"⚛️", cost:1000, growth:1.35, desc:"+10% pet üretimi / seviye"},
-];
-
-/* ================== DURUM ================== */
-const KEY = "yildizTozuTiklayici_v1";
-let S = {dust:0,total:0,clicks:0,planet:0,owned:["aurora"],pets:{},items:{},name:""};
-try{ const l = JSON.parse(localStorage.getItem(KEY)); if(l) S = Object.assign(S,l); }catch(e){}
-const save = ()=>{ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} };
-
-const lvl = id => S.items[id]||0;
-const mult = () => PLANETS[S.planet].mult;
-const clickVal = () => (1 + lvl("drill") + 5*lvl("gloves") + 25*lvl("quantum")) * mult();
-const critCh = () => Math.min(.5, .02*lvl("scanner"));
-const cps = () => PETS.reduce((a,p)=>a+p.cps*(S.pets[p.id]||0),0) * (1+.1*lvl("reactor")) * mult();
-const cost = (base,g,n) => Math.floor(base*Math.pow(g,n));
-
-const SUF = ["","K","M","B","T","Qa","Qi","Sx"];
-function fmt(n){
-  if(n<1000) return (n%1? n.toFixed(n<10?1:0): n)+"";
-  let i=0; while(n>=1000 && i<SUF.length-1){n/=1000;i++}
-  return n.toFixed(n<10?2:n<100?1:0)+SUF[i];
-}
-
-/* ================== GEZEGEN GÖRÜNÜMÜ ================== */
-const planetEl = document.getElementById("planet");
-function drawPlanet(){
-  const p = PLANETS[S.planet];
-  planetEl.style.background = `radial-gradient(circle at 30% 30%, ${p.c[0]}, ${p.c[1]} 55%, ${p.c[2]} 100%)`;
-  planetEl.style.boxShadow = `0 0 70px ${p.c[1]}99`;
-  document.getElementById("ring").style.display = p.ring ? "block" : "none";
-  document.getElementById("planetName").textContent = `${p.name}  ·  x${p.mult}`;
-}
-
-/* ================== TIK ================== */
-function floatText(x,y,txt,crit){
-  const d=document.createElement("div");
-  d.className="float"+(crit?" crit":"");
-  d.textContent=txt; d.style.left=(x-14)+"px"; d.style.top=(y-20)+"px";
-  document.body.appendChild(d); setTimeout(()=>d.remove(),900);
-}
-planetEl.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  let v = clickVal(), crit = Math.random()<critCh();
-  if(crit) v*=5;
-  S.dust+=v; S.total+=v; S.clicks++;
-  floatText(e.clientX,e.clientY,"+"+fmt(v),crit);
-});
-
-/* ================== MAĞAZA ================== */
-const listEl = document.getElementById("list");
-let tab="pets", refs=[];
-function buildList(){
-  listEl.innerHTML=""; refs=[];
-  const data = tab==="pets"?PETS : tab==="items"?ITEMS : PLANETS;
-  data.forEach(d=>{
-    const row=document.createElement("div"); row.className="card";
-    const ic=document.createElement("div"); ic.className="ic";
-    if(tab==="planets"){ const dot=document.createElement("div"); dot.className="dot";
-      dot.style.cssText=`width:30px;height:30px;background:radial-gradient(circle at 30% 30%,${d.c[0]},${d.c[1]} 60%,${d.c[2]})`; ic.appendChild(dot);}
-    else ic.textContent=d.emoji;
-    const info=document.createElement("div"); info.className="in";
-    const btn=document.createElement("button");
-    row.append(ic,info,btn); listEl.appendChild(row);
-    btn.onclick=()=>buy(d);
-    refs.push({d,row,info,btn});
-  });
-  refresh();
-}
-function buy(d){
-  if(tab==="pets"){
-    const c=cost(d.cost,1.15,S.pets[d.id]||0);
-    if(S.dust<c) return; S.dust-=c; S.pets[d.id]=(S.pets[d.id]||0)+1; drawPets();
-  } else if(tab==="items"){
-    const n=lvl(d.id); if(d.max && n>=d.max) return;
-    const c=cost(d.cost,d.growth,n); if(S.dust<c) return; S.dust-=c; S.items[d.id]=n+1;
-  } else {
-    const idx=PLANETS.indexOf(d);
-    if(S.owned.includes(d.id)){ S.planet=idx; drawPlanet(); }
-    else if(S.dust>=d.cost){ S.dust-=d.cost; S.owned.push(d.id); S.planet=idx; drawPlanet(); toast("🪐 "+d.name+" keşfedildi!"); }
-  }
-  refresh(); save();
-}
-function refresh(){
-  refs.forEach(({d,row,info,btn})=>{
-    if(tab==="pets"){
-      const n=S.pets[d.id]||0, c=cost(d.cost,1.15,n);
-      info.innerHTML=`<b>${d.name}</b> <small>Sahip: ${n} · +${fmt(d.cps)}/sn</small>`;
-      btn.textContent="✨ "+fmt(c); btn.disabled=S.dust<c;
-    } else if(tab==="items"){
-      const n=lvl(d.id), maxed=d.max&&n>=d.max, c=cost(d.cost,d.growth,n);
-      info.innerHTML=`<b>${d.name}</b> <small>Sv. ${n} · ${d.desc}</small>`;
-      btn.textContent=maxed?"MAKS":"✨ "+fmt(c); btn.disabled=maxed||S.dust<c;
-    } else {
-      const own=S.owned.includes(d.id), cur=PLANETS[S.planet]===d;
-      row.classList.toggle("active",cur);
-      info.innerHTML=`<b>${d.name}</b> <small>Çarpan x${d.mult}</small>`;
-      btn.textContent=cur?"Buradasın":own?"Git":"✨ "+fmt(d.cost);
-      btn.disabled=cur||(!own&&S.dust<d.cost);
-    }
-  });
-}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); tab=b.dataset.tab; buildList();
-});
-
-function drawPets(){
-  const row=document.getElementById("petRow"); row.innerHTML="";
-  PETS.forEach(p=>{
-    const n=Math.min(S.pets[p.id]||0,6);
-    for(let i=0;i<n;i++){const s=document.createElement("span");s.textContent=p.emoji;
-      s.style.animationDelay=(Math.random()*1.5)+"s";row.appendChild(s);}
-  });
-}
-
-/* ================== BONUS YILDIZ ================== */
-const bonus=document.getElementById("bonus");
-function spawnBonus(){
-  bonus.style.display="block";
-  const y=60+Math.random()*(innerHeight-200);
-  let x=-60; bonus.style.top=y+"px";
-  const sp=3+Math.random()*2;
-  const t=setInterval(()=>{ x+=sp; bonus.style.left=x+"px";
-    if(x>innerWidth+60){clearInterval(t);bonus.style.display="none";} },16);
-  bonus.onclick=()=>{
-    clearInterval(t); bonus.style.display="none";
-    const g=Math.max(cps()*30, clickVal()*50);
-    S.dust+=g; S.total+=g; toast("⭐ Bonus: +"+fmt(g)+" ✨");
-  };
-}
-(function loop(){ setTimeout(()=>{spawnBonus();loop();},30000+Math.random()*30000); })();
-setTimeout(spawnBonus,12000);
-
-function toast(t){
-  const el=document.getElementById("toast"); el.textContent=t; el.style.display="block";
-  clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",2200);
-}
-
-/* ================== LİDER TABLOSU ================== */
-const LBKEY="yildizTozu_lb_v1";
-const nickEl=document.getElementById("nick"); nickEl.value=S.name||"";
-document.getElementById("lbMode").textContent = FIREBASE_URL ? "(global)" : "(yerel)";
-
-async function getBoard(){
-  let rows=[];
-  if(FIREBASE_URL){
-    try{
-      const r=await fetch(FIREBASE_URL.replace(/\/$/,"")+"/leaderboard.json");
-      const j=await r.json()||{}; rows=Object.values(j);
-    }catch(e){ toast("Lider tablosuna ulaşılamadı"); }
-  } else {
-    try{ rows=JSON.parse(localStorage.getItem(LBKEY))||[]; }catch(e){}
-  }
-  const best={};
-  rows.forEach(r=>{ if(r&&r.name&&(!best[r.name]||r.score>best[r.name].score)) best[r.name]=r; });
-  return Object.values(best).sort((a,b)=>b.score-a.score).slice(0,10);
-}
-async function renderBoard(){
-  const ol=document.getElementById("board"), rows=await getBoard();
-  ol.innerHTML="";
-  if(!rows.length){ ol.innerHTML="<li><small>Henüz skor yok.</small></li>"; return; }
-  rows.forEach((r,i)=>{
-    const li=document.createElement("li"), a=document.createElement("span"), b=document.createElement("span");
-    a.textContent=`${i+1}. ${r.name}`; b.textContent=fmt(r.score);
-    li.append(a,b); ol.appendChild(li);
-  });
-}
-document.getElementById("submit").onclick=async()=>{
-  const name=nickEl.value.trim().slice(0,14);
-  if(!name){ toast("Bir takma ad yaz!"); return; }
-  S.name=name; save();
-  const entry={name,score:Math.floor(S.total),t:Date.now()};
-  if(FIREBASE_URL){
-    try{ await fetch(FIREBASE_URL.replace(/\/$/,"")+"/leaderboard.json",{method:"POST",body:JSON.stringify(entry)}); }
-    catch(e){ toast("Gönderilemedi"); return; }
-  } else {
-    let rows=[]; try{rows=JSON.parse(localStorage.getItem(LBKEY))||[];}catch(e){}
-    rows.push(entry); localStorage.setItem(LBKEY,JSON.stringify(rows));
-  }
-  toast("Skor gönderildi! 🏆"); renderBoard();
-};
-document.getElementById("refresh").onclick=renderBoard;
-document.getElementById("reset").onclick=()=>{
-  if(confirm("Tüm ilerleme silinsin mi?")){ localStorage.removeItem(KEY); location.reload(); }
-};
-
-/* ================== OYUN DÖNGÜSÜ ================== */
-let last=performance.now(), tickN=0;
-setInterval(()=>{
-  const now=performance.now(), dt=(now-last)/1000; last=now;
-  const g=cps()*dt; S.dust+=g; S.total+=g;
-  document.getElementById("dust").textContent=fmt(S.dust);
-  document.getElementById("cps").textContent=fmt(cps());
-  document.getElementById("cv").textContent=fmt(clickVal());
-  document.getElementById("crit").textContent=Math.round(critCh()*100)+"%";
-  if(++tickN%3===0) refresh();
-  if(tickN%50===0) save();
-},100);
-addEventListener("beforeunload",save);
-
-/* ================== YILDIZ ARKA PLANI ================== */
-const cv=document.getElementById("stars"), cx=cv.getContext("2d");
-let stars=[];
-function resize(){ cv.width=innerWidth; cv.height=innerHeight;
-  stars=Array.from({length:150},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.6+.2,s:Math.random()*.4+.05})); }
-addEventListener("resize",resize); resize();
-(function anim(){
-  cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle="#fff";
-  stars.forEach(s=>{ s.y+=s.s; if(s.y>cv.height){s.y=0;s.x=Math.random()*cv.width}
-    cx.globalAlpha=.4+s.r/3; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.3); cx.fill(); });
-  requestAnimationFrame(anim);
-})();
-
-/* ================== ADMIN PANELİ ================== */
-/* Güvenlik burada JS'te değil, Fi
+/* ================== ŞEKİLLER ================== */
+const E=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+.8}" cy="${y+.5}" r="${r/2}" fill="#14172e"/>`;
+const PETSVG={
+hamster:`<circle cx="32" cy="36" r="20" fill="#ffc27a"/><circle cx="17" cy="19" r="7" fill="#ffa95a"/><circle cx="47" cy="19" r="7" fill="#ffa95a"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#ffe7c7"/>${E(25,32)}${E(39,32)}<ellipse cx="32" cy="39" rx="3" ry="2" fill="#e8607a"/><circle cx="32" cy="34" r="29" fill="none" stroke="#9fdcff" stroke-width="2" opacity=".7"/>`,
+dog:`<rect x="14" y="18" width="36" height="32" rx="8" fill="#9aa8c7"/><rect x="8" y="20" width="9" height="20" rx="3" fill="#5d6b8d"/><rect x="47" y="20" width="9" height="20" rx="3" fill="#5d6b8d"/><line x1="32" y1="18" x2="32" y2="8" stroke="#ccd6f0" stroke-width="2"/><circle cx="32" cy="7" r="3.5" fill="#ff5d73"/><rect x="20" y="26" width="9" height="8" rx="2" fill="#0b1230"/><rect x="35" y="26" width="9" height="8" rx="2" fill="#0b1230"/><circle cx="24.5" cy="30" r="2.5" fill="#5eead4"/><circle cx="39.5" cy="30" r="2.5" fill="#5eead4"/><rect x="24" y="40" width="16" height="6" rx="3" fill="#5d6b8d"/>`,
+cat:`<polygon points="12,28 14,8 28,18" fill="#b69bff"/><polygon points="52,28 50,8 36,18" fill="#b69bff"/><path d="M50 52 q10 -4 8 -16" stroke="#b69bff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="32" cy="34" r="20" fill="#cdb8ff"/>${E(24,32,4.5)}${E(40,32,4.5)}<polygon points="32,38 29,41 35,41" fill="#ff7aa8"/><path d="M32 41 q-4 5 -8 2 M32 41 q4 5 8 2" stroke="#463a7a" stroke-width="1.5" fill="none"/><path d="M6 36h12M6 42l12-3M58 36H46M58 42l-12-3" stroke="#463a7a" stroke-width="1.2"/><polygon points="32,17 33.5,20.5 37,21 34.5,23.5 35,27 32,25.3 29,27 29.5,23.5 27,21 30.5,20.5" fill="#ffd166"/>`,
+fox:`<polygon points="8,12 26,24 12,38" fill="#ff8a3d"/><polygon points="56,12 38,24 52,38" fill="#ff8a3d"/><polygon points="32,56 8,30 20,22 44,22 56,30" fill="#ff9d57"/><polygon points="32,56 14,34 32,40 50,34" fill="#fff4e6"/>${E(23,32,3.5)}${E(41,32,3.5)}<circle cx="32" cy="50" r="3" fill="#2a1a3a"/>`,
+jelly:`<path d="M10 40 Q10 10 32 10 Q54 10 54 40 Z" fill="#7cf5c6" opacity=".92"/><path d="M12 40 q3 16 8 0 q3 16 8 0 q3 16 8 0 q3 16 8 0 q3 16 8 0" fill="#7cf5c6" stroke="#3ccf9e" stroke-width="1"/>${E(24,28,5)}${E(40,28,5)}${E(32,19,3)}<circle cx="32" cy="35" r="2" fill="#0b4d3b"/>`,
+dragon:`<path d="M6 30 Q16 8 30 28 L30 40 Z" fill="#ff5d73"/><path d="M58 30 Q48 8 34 28 L34 40 Z" fill="#ff5d73"/><ellipse cx="32" cy="38" rx="17" ry="18" fill="#d93a5a"/><polygon points="22,22 18,8 28,18" fill="#ffd166"/><polygon points="42,22 46,8 36,18" fill="#ffd166"/>${E(25,34)}${E(39,34)}<ellipse cx="32" cy="46" rx="8" ry="5" fill="#ff9aa9"/><circle cx="29" cy="46" r="1.2" fill="#6b0f25"/><circle cx="35" cy="46" r="1.2" fill="#6b0f25"/>`,
+kraken:`<path d="M14 34 Q8 50 16 58 M22 34 Q20 52 26 60 M32 34 Q32 54 32 60 M42 34 Q44 52 38 60 M50 34 Q56 50 48 58" stroke="#8d7bff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 34 Q12 8 32 8 Q52 8 52 34 Z" fill="#6c5ce7"/>${E(24,26,5)}${E(40,26,5)}<circle cx="20" cy="15" r="2" fill="#c8c0ff"/><circle cx="44" cy="13" r="3" fill="#c8c0ff"/>`,
+golem:`<rect x="18" y="24" width="28" height="30" rx="4" fill="#7f8aa8"/><rect x="20" y="8" width="24" height="18" rx="4" fill="#a3aecb"/><rect x="6" y="26" width="10" height="22" rx="4" fill="#5b6684"/><rect x="48" y="26" width="10" height="22" rx="4" fill="#5b6684"/><rect x="24" y="14" width="16" height="6" rx="3" fill="#0b1230"/><circle cx="29" cy="17" r="2" fill="#ff5d73"/><circle cx="35" cy="17" r="2" fill="#ff5d73"/><circle cx="32" cy="38" r="6" fill="#5eead4"/><circle cx="32" cy="38" r="3" fill="#fff"/><rect x="20" y="52" width="9" height="8" fill="#5b6684"/><rect x="35" y="52" width="9" height="8" fill="#5b6684"/>`,
+phoenix:`<path d="M32 6 Q40 20 32 32 Q24 20 32 6Z" fill="#ffd166"/><path d="M30 30 Q2 16 4 44 Q18 36 28 44Z" fill="#ff7a3d"/><path d="M34 30 Q62 16 60 44 Q46 36 36 44Z" fill="#ff7a3d"/><path d="M26 38 Q12 40 10 56 Q22 48 28 50Z" fill="#ffb347"/><path d="M38 38 Q52 40 54 56 Q42 48 36 50Z" fill="#ffb347"/><ellipse cx="32" cy="38" rx="8" ry="14" fill="#ff5d3d"/>${E(32,29,3)}<polygon points="32,33 29,37 35,37" fill="#ffd166"/><path d="M32 50 Q28 60 32 63 Q36 60 32 50" fill="#ffd166"/>`,
+whale:`<path d="M6 34 Q6 14 30 14 Q50 14 52 32 Q58 24 62 28 Q60 38 54

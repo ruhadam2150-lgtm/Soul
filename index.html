@@ -46,4 +46,171 @@ footer{padding:30px;color:#7585a8}
 <footer>© 2026 SOUL • Game World</footer>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SOUL | Galactic Explorer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:#e9f4ff;font-family:Arial,sans-serif;overflow:hidden}
+#game{height:100dvh;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 40%,#142b50,#050914 75%)}
+header{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#081426dd;border-bottom:1px solid #29446a}
+.logo{font-size:21px;font-weight:900;letter-spacing:4px;color:#83cfff}
+.stats{font-size:10px;color:#b7d9ff;text-align:right;line-height:1.5}
+#scene{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 50%,#132c50 0%,#091326 50%,#040812 100%)}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+#planet{position:absolute;width:min(48vw,190px);aspect-ratio:1;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 28%,#8deaff,#2878ad 30%,#12335f 65%,#07152e 80%);box-shadow:inset -20px -10px 35px #020715,0 0 45px #36aaff55;transition:all .5s}
+#planet:after{content:"";position:absolute;inset:15% -12%;border:3px solid #86d9ff66;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 12px #60caff66}
+#ship{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);font-size:35px;filter:drop-shadow(0 0 10px #55cfff)}
+#planetname{position:absolute;top:10px;left:12px;font-size:10px;color:#a9d9ff;letter-spacing:1px}
+#coords{position:absolute;right:12px;top:10px;color:#7d9fc9;font-size:9px}
+#notice{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#0c1d34cc;border:1px solid #31557c;border-radius:20px;padding:7px 12px;font-size:10px;color:#bde6ff;white-space:nowrap}
+#bottom{height:65px;flex-shrink:0;background:#081426ed;border-top:1px solid #29446a;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav{border:0;background:transparent;color:#9eb9d9;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:49px}
+.nav span{width:31px;height:31px;border-radius:10px;background:#152b49;border:1px solid #294b72;display:grid;place-items:center;font-size:16px}
+.nav.active span{background:#164c70;border-color:#57caff;box-shadow:0 0 12px #31baff44}
+#panel{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,340px);max-height:75%;overflow:auto;background:#0b1729f5;border:1px solid #39628b;border-radius:17px;padding:15px;box-shadow:0 15px 50px #000a;display:none}
+#panel h3{margin:0 0 12px;color:#8fdcff}
+.close{float:right;background:#263d5b;color:white;border:0;border-radius:8px;padding:5px 9px}
+.item{padding:10px;background:#142640;border:1px solid #28476a;border-radius:10px;margin:7px 0;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.action{background:#176b99;color:white;border:0;padding:7px 10px;border-radius:8px;font-size:11px}
+#controls{position:absolute;left:12px;bottom:17px;display:grid;grid-template-columns:repeat(3,32px);gap:3px}
+#controls button{height:30px;width:32px;background:#122c4cbb;border:1px solid #47749b;color:#d6f3ff;border-radius:8px;font-size:13px}
+#controls button:active{background:#2875a5}
+#auth{position:absolute;inset:0;z-index:10;background:#050914;display:flex;align-items:center;justify-content:center;padding:20px}
+.authbox{width:min(100%,340px);background:#0c192c;border:1px solid #34547c;border-radius:18px;padding:23px;text-align:center}
+.authbox input{width:100%;margin:6px 0;background:#07101e;color:white;border:1px solid #294568;border-radius:9px;padding:12px}
+.authbox button{background:#1679aa;color:white;border:0;border-radius:9px;padding:11px;width:100%;margin-top:8px}
+.small{font-size:10px;color:#839fbe;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="game">
+<header>
+ <div class="logo">SOUL</div>
+ <div class="stats"><b id="level">LV. 1</b> · <span id="xp">0 XP</span><br>🪙 <span id="coins">100</span></div>
+</header>
+<div id="scene">
+ <canvas id="stars"></canvas>
+ <div id="planet"></div>
+ <div id="planetname">🌍 DÜNYA · GÜVENLİ BÖLGE</div>
+ <div id="coords">SEKTÖR 001</div>
+ <div id="ship">🚀</div>
+ <div id="controls">
+ <span></span><button onclick="move(0,-12)">▲</button><span></span>
+ <button onclick="move(-12,0)">◀</button><button onclick="move(0,12)">▼</button><button onclick="move(12,0)">▶</button>
+ </div>
+ <div id="notice">Galaksiyi keşfetmeye hazırsın.</div>
+ <div id="panel">
+  <button class="close" onclick="closePanel()">✕</button>
+  <h3 id="paneltitle">SOUL</h3>
+  <div id="panelcontent"></div>
+ </div>
+</div>
+<nav id="bottom">
+ <button class="nav active" onclick="openPanel('Keşif','🌌')"><span>⌖</span>Keşif</button>
+ <button class="nav" onclick="openPanel('Envanter','🎒')"><span>▣</span>Çanta</button>
+ <button class="nav" onclick="openPanel('Market','◇')"><span>◆</span>Market</button>
+ <button class="nav" onclick="openPanel('Galaksi','◎')"><span>◉</span>Galaksi</button>
+ <button class="nav" onclick="openPanel('Profil','♙')"><span>♙</span>Profil</button>
+</nav>
+<div id="auth">
+ <div class="authbox">
+  <div class="logo">SOUL</div>
+  <h2>GALAKSİ SENİ BEKLİYOR</h2>
+  <p class="small">Uzayı keşfet. Kaynak topla. Güçlen.</p>
+  <input id="username" placeholder="Oyuncu adın" maxlength="18">
+  <button onclick="login()">OYUNA BAŞLA</button>
+  <p class="small">Bu ilk arayüz demosudur. Hesap ve bulut kayıt sistemi sonraki aşamada Supabase'e bağlanacaktır.</p>
+ </div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let player={name:'',xp:0,level:1,coins:100,crystals:0,iron:0,planet:0};
+let inventory={Kristal:0,Demir:0};
+const planets=[
+ {name:'DÜNYA',color:['#8deaff','#2878ad','#12335f'],reward:'Demir'},
+ {name:'MARS',color:['#ffbd83','#d45d3c','#63251d'],reward:'Demir'},
+ {name:'FROST',color:['#e2faff','#65bce5','#214d79'],reward:'Kristal'},
+ {name:'INFERNO',color:['#ffe08a','#e65b25','#631b17'],reward:'Kristal'},
+ {name:'NEBULA',color:['#e6aaff','#9c55d5','#40206c'],reward:'Kristal'}
+];
+function notice(t){$('notice').textContent=t}
+function update(){
+ $('level').textContent='LV. '+player.level;
+ $('xp').textContent=player.xp+' XP';
+ $('coins').textContent=player.coins;
+}
+function login(){
+ let n=$('username').value.trim();
+ if(!n){notice('Önce oyuncu adını yaz.');return}
+ player.name=n;
+ $('auth').style.display='none';
+ notice('Hoş geldin '+n+'! Galaksi seni bekliyor.');
+}
+function move(x,y){
+ let ship=$('ship'),r=ship.getBoundingClientRect(),scene=$('scene').getBoundingClientRect();
+ let nx=Math.max(25,Math.min(scene.width-25,r.left-scene.left+r.width/2+x));
+ let ny=Math.max(65,Math.min(scene.height-25,r.top-scene.top+r.height/2+y));
+ ship.style.left=nx/scene.width*100+'%';ship.style.top=ny/scene.height*100+'%';
+}
+function openPanel(name,icon){
+ $('panel').style.display='block';$('paneltitle').textContent=icon+' '+name;
+ let c=$('panelcontent');
+ if(name==='Envanter'){
+ c.innerHTML='<div class="item">💎 Kristal <b>'+inventory.Kristal+'</b></div><div class="item">⛏️ Demir <b>'+inventory.Demir+'</b></div><div class="item">🪙 Altın <b>'+player.coins+'</b></div>';
+ }else if(name==='Market'){
+ c.innerHTML='<div class="item">🧪 Enerji paketi <button class="action" onclick="buy(25)">25 🪙 Al</button></div><div class="item">🚀 Motor geliştirme <button class="action" onclick="buy(75)">75 🪙 Al</button></div>';
+ }else if(name==='Galaksi'){
+ c.innerHTML=planets.map((p,i)=>'<div class="item">🪐 '+p.name+' <button class="action" onclick="travel('+i+')">Git</button></div>').join('');
+ }else if(name==='Profil'){
+ c.innerHTML='<div class="item">👤 '+player.name+'</div><div class="item">⭐ Seviye <b>'+player.level+'</b></div><div class="item">✨ XP <b>'+player.xp+'</b></div><div class="item">🪙 Altın <b>'+player.coins+'</b></div>';
+ }else{
+ c.innerHTML='<div class="item">🪐 '+planets[player.planet].name+'</div><div class="item">⛏️ Kaynak topla <button class="action" onclick="collect()">Topla</button></div><div class="item">⭐ Keşif görevi <button class="action" onclick="collect()">Keşfet</button></div>';
+ }
+}
+function closePanel(){$('panel').style.display='none'}
+function travel(i){
+ player.planet=i;
+ let p=planets[i];
+ $('planet').style.background='radial-gradient(circle at 30% 28%,'+p.color[0]+','+p.color[1]+' 35%,'+p.color[2]+' 75%,#020715)';
+ $('planetname').textContent='🪐 '+p.name;
+ $('coords').textContent='SEKTÖR 00'+(i+1);
+ closePanel();notice(p.name+' gezegenine ulaştın!');
+ player.xp+=15;checkLevel();update();
+}
+function collect(){
+ let type=planets[player.planet].reward;
+ inventory[type]=(inventory[type]||0)+1;
+ player.xp+=10;player.coins+=5;
+ checkLevel();update();notice(type+' topladın! +10 XP');
+}
+function checkLevel(){
+ while(player.xp>=player.level*100){player.xp-=player.level*100;player.level++}
+}
+function buy(price){
+ if(player.coins<price){notice('Yeterli altının yok!');return}
+ player.coins-=price;update();notice('Satın alma başarılı!');
+ openPanel('Market','◇');
+}
+const canvas=$('stars'),ctx=canvas.getContext('2d');let stars=[];
+function resize(){
+ canvas.width=canvas.clientWidth*devicePixelRatio;
+ canvas.height=canvas.clientHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ stars=Array.from({length:90},()=>({x:Math.random()*canvas.clientWidth,y:Math.random()*canvas.clientHeight,r:Math.random()*1.4+.3,a:Math.random()}));
+}
+function draw(){
+ ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+ stars.forEach(s=>{s.a+=.015;ctx.fillStyle='rgba(180,220,255,'+(.25+Math.abs(Math.sin(s.a))*.6)+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
+ requestAnimationFrame(draw);
+}
+window.addEventListener('resize',resize);resize();draw();update();
+</script>
+</body>
+</html>
+
 

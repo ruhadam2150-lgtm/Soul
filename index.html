@@ -4,228 +4,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SOULMA | SoulPoint</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>SOUL | Space Clicker</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#202d68,#080b1c 65%);color:#eef2ff;font-family:Arial,sans-serif}
-main{max-width:850px;margin:auto;padding:15px}
-header,.panel{background:#111a3b;border:1px solid #35477e;border-radius:16px;padding:16px;margin-bottom:12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{color:#85e7ff;margin:0;font-size:25px}
-h2{font-size:18px;color:#85e7ff}
-small{color:#9eaddc}
-.stats{display:flex;gap:15px;flex-wrap:wrap}
-.stats b{display:block;font-size:19px;color:#85e7ff}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-button{background:#263773;border:1px solid #5269b2;color:white;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer}
+body{margin:0;background:#080b18;color:#fff;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 17px;background:#7655ff;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.4}
-nav button{flex:1}
-button.active{background:#2875a5}
-#planet{display:block;width:175px;height:175px;border:0;border-radius:50%;margin:25px auto;font-size:75px;background:radial-gradient(circle at 30% 25%,#a2f5ff,#526be8 50%,#111847);box-shadow:0 0 45px #527bff88}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #35477e;padding:12px 0}
-.item div{flex:1}
-input{width:100%;padding:12px;margin:8px 0;border-radius:8px;background:#080f2b;color:white;border:1px solid #5269b2}
-.page{display:none}.page.active{display:block}
-#login{text-align:center;padding:65px 10px}
-#login p{color:#aab7e7}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #343957;background:#11172b;color:white;margin:7px 0}
+header{padding:17px 5%;display:flex;justify-content:space-between;align-items:center;background:#10152a;border-bottom:1px solid #292e49}
+.logo{font-size:25px;font-weight:900;color:#a895ff;letter-spacing:3px}
+main{max-width:950px;margin:auto;padding:20px}
+.panel{background:#11172b;border:1px solid #292e49;border-radius:18px;padding:20px;margin:15px 0}
+.center{text-align:center}
+.hidden{display:none!important}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+nav button{background:#202744}
+nav button.active{background:#7655ff}
+.big{font-size:38px;font-weight:900;color:#b8a7ff}
+.coin{width:175px;height:175px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8caff,#855cff 48%,#39217c);box-shadow:0 0 45px #7953ff66;font-size:55px;display:grid;place-items:center;margin:25px auto;cursor:pointer;user-select:none;transition:.1s}
+.coin:active{transform:scale(.91)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #303650}
+small,.muted{color:#a6adc9}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat .panel{margin:0;text-align:center}
+footer{text-align:center;color:#737d9e;padding:30px}
+@media(max-width:550px){.stat{grid-template-columns:1fr 1fr}.big{font-size:29px}header{padding:14px}}
 </style>
 </head>
 <body>
-<main>
-<section id="login">
-<h1>SOULMA</h1>
-<p>Evrenin gücünü keşfet. SoulPoint topla. Zirveye yüksel.</p>
-<button onclick="login()">Google ile giriş yap</button>
-<p id="message"></p>
-</section>
-
-<section id="game" hidden>
 <header>
-<div><h1>SOULMA</h1><small id="player">Kâşif</small></div>
-<div class="stats">
-<div>Seviye<b id="level">1</b></div>
-<div>SoulPoint<b id="points">0</b></div>
-</div>
+<div class="logo">SOUL</div>
+<div id="headerUser">Uzayın kapılarını aç</div>
 </header>
 
+<main>
+<section id="auth">
+<div class="panel center">
+<div class="logo">SOUL UNIVERSE</div>
+<h2>Evren seni bekliyor.</h2>
+<p class="muted">Kendi uzay macerana başla.</p>
+<div id="loginForm">
+<input id="loginName" placeholder="Kullanıcı adı">
+<input id="loginPass" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş yap</button>
+<p class="muted">Hesabın yok mu? <a href="#" onclick="showRegister()">Kayıt ol</a></p>
+</div>
+<div id="registerForm" class="hidden">
+<input id="regName" placeholder="Kullanıcı adı">
+<input id="regPass" type="password" placeholder="Şifre (en az 6 karakter)">
+<button onclick="register()">Hesap oluştur</button>
+<p class="muted"><a href="#" onclick="showLogin()">Giriş ekranına dön</a></p>
+</div>
+<p id="authMessage"></p>
+</div>
+</section>
+
+<section id="game" class="hidden">
 <nav>
-<button onclick="tab('explore',this)" class="active">Keşfet</button>
+<button class="active" onclick="tab('home',this)">Ana sayfa</button>
 <button onclick="tab('shop',this)">Mağaza</button>
-<button onclick="tab('characters',this)">Karakterler</button>
 <button onclick="tab('profile',this)">Profil</button>
+<button onclick="tab('leaderboard',this)">Liderlik</button>
+<button onclick="tab('admin',this)">Admin</button>
 </nav>
 
-<section id="explore" class="panel page active">
-<h2>🌌 Soul Gezegeni</h2>
-<p style="text-align:center">Gezegene dokun ve SoulPoint kazan!</p>
-<button id="planet" onclick="collect()">🪐</button>
-<p style="text-align:center">Tık başına: <b id="power">1</b> SP</p>
-<p style="text-align:center">Saniyelik kazanç: <b id="passive">0</b> SP</p>
-</section>
+<div id="home" class="page">
+<div class="stat">
+<div class="panel"><small>SOULPOINT</small><div class="big" id="points">0</div></div>
+<div class="panel"><small>TIKLAMA GÜCÜ</small><div class="big" id="power">1</div></div>
+<div class="panel"><small>SANİYELİK GELİR</small><div class="big" id="passive">0</div></div>
+</div>
+<div class="panel center">
+<h2>SOUL ÇEKİRDEĞİ</h2>
+<p class="muted">Dokun ve evrenin enerjisini topla.</p>
+<div class="coin" onclick="clickSoul()">✦</div>
+<p id="clickInfo">Her dokunuşta +1 SoulPoint</p>
+</div>
+<div class="panel">
+<h3>Uzay yolculuğun</h3>
+<p>Seviye: <b id="level">1</b></p>
+<div style="background:#252c49;border-radius:20px;height:12px;overflow:hidden">
+<div id="xpBar" style="height:100%;width:0;background:#9275ff"></div>
+</div>
+<p class="muted" id="xpText">Bir sonraki seviyeye hazırlan!</p>
+</div>
+</div>
 
-<section id="shop" class="panel page">
-<h2>🛒 Yükseltme Mağazası</h2>
-<div id="upgrades"></div>
-</section>
+<div id="shop" class="page hidden">
+<div class="panel">
+<h2>⚡ Enerji yükseltmeleri</h2>
+<div id="shopItems"></div>
+</div>
+</div>
 
-<section id="characters" class="panel page">
-<h2>🧑‍🚀 Karakterler</h2>
-<div id="chars"></div>
-</section>
+<div id="profile" class="page hidden">
+<div class="panel center">
+<div style="font-size:60px">👨‍🚀</div>
+<h2 id="profileName">Oyuncu</h2>
+<p class="muted">SOUL evreninin kaşifi</p>
+</div>
+<div class="stat">
+<div class="panel">Toplam puan<div class="big" id="totalPoints">0</div></div>
+<div class="panel">Seviye<div class="big" id="profileLevel">1</div></div>
+<div class="panel">Güç<div class="big" id="profilePower">1</div></div>
+</div>
+<div class="panel"><button onclick="logout()">Çıkış yap</button></div>
+</div>
 
-<section id="profile" class="panel page">
-<h2>👤 Profil</h2>
-<input id="newname" placeholder="Yeni oyuncu adı">
-<button onclick="saveName()">Adı kaydet</button>
-<button onclick="logout()">Çıkış yap</button>
-</section>
+<div id="leaderboard" class="page hidden">
+<div class="panel">
+<h2>🏆 Liderlik tablosu</h2>
+<p class="muted">Bu cihazda kayıtlı oyuncular.</p>
+<div id="leaderList"></div>
+</div>
+</div>
+
+<div id="admin" class="page hidden">
+<div class="panel">
+<h2>🛡️ Yönetici paneli</h2>
+<p class="muted">Bu demo sürümde yönetici araçları yalnızca yerel test içindir.</p>
+<input id="adminPass" type="password" placeholder="Admin şifresi">
+<button onclick="adminLogin()">Yönetici girişi</button>
+<div id="adminTools" class="hidden">
+<h3>Oyuncuya puan ekle</h3>
+<input id="adminAmount" type="number" placeholder="Puan miktarı">
+<button onclick="adminAdd()">Puan ekle</button>
+<p id="adminInfo"></p>
+</div>
+</div>
+</div>
 </section>
 </main>
+<footer>SOUL UNIVERSE • Kendi evrenini oluştur.</footer>
 
 <script>
-const SUPABASE_URL="SUPABASE_PROJECT_URL";
-const SUPABASE_KEY="SUPABASE_PUBLISHABLE_KEY";
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let user=null;
-let state={points:0,power:1,passive:0,level:1,upgrades:0,character:"Kâşif"};
-let busy=false;
-
 const $=id=>document.getElementById(id);
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+let users=read("soul_users",[]);
+let current=localStorage.getItem("soul_current");
+let player=null;
+
 const upgrades=[
-{name:"Ruh Odağı",cost:25,power:1},
-{name:"Ay Sondası",cost:100,power:5},
-{name:"Mars Madeni",cost:500,power:20},
-{name:"Titan Reaktörü",cost:2500,power:100},
-{name:"Kozmik Rezonans",cost:10000,power:500}
+{id:"tap",name:"Güçlü dokunuş",desc:"Tıklama gücünü +1 artırır.",base:30},
+{id:"auto",name:"Otomatik enerji",desc:"Saniyede +1 puan kazandırır.",base:100},
+{id:"reactor",name:"Plazma reaktörü",desc:"Saniyede +5 puan kazandırır.",base:500}
 ];
 
-function tab(id,btn){
-document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
-$(id).classList.add("active");
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-btn.classList.add("active");
+function save(){
+if(!player)return;
+localStorage.setItem("soul_users",JSON.stringify(users));
 }
+function message(t){$("authMessage").textContent=t}
+function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");message("")}
+function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").classList.remove("hidden");message("")}
 
-async function login(){
-$("message").textContent="Google girişi açılıyor...";
-const {error}=await client.auth.signInWithOAuth({
-provider:"google",
-options:{redirectTo:location.origin}
-});
-if(error)$("message").textContent=error.message;
+function register(){
+const name=$("regName").value.trim();
+const pass=$("regPass").value;
+if(name.length<3||name.length>18)return message("Kullanıcı adı 3-18 karakter olmalı.");
+if(pass.length<6)return message("Şifre en az 6 karakter olmalı.");
+if(users.some(u=>u.name.toLowerCase()===name.toLowerCase()))return message("Bu kullanıcı adı alınmış.");
+const u={name,pass,points:0,total:0,power:1,passive:0,level:1,xp:0,upgrades:{}};
+users.push(u);player=u;current=name;
+localStorage.setItem("soul_current",name);save();openGame();
 }
-
-async function logout(){
-await client.auth.signOut();
-location.reload();
+function login(){
+const name=$("loginName").value.trim();
+const pass=$("loginPass").value;
+const u=users.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.pass===pass);
+if(!u)return message("Kullanıcı adı veya şifre hatalı.");
+player=u;current=u.name;localStorage.setItem("soul_current",u.name);openGame();
 }
-
-async function load(){
-const {data:{user:u}}=await client.auth.getUser();
-if(!u)return;
-user=u;
-$("login").hidden=true;
-$("game").hidden=false;
-$("player").textContent=u.user_metadata.full_name||u.email;
-await loadState();
-render();
+function openGame(){
+$("auth").classList.add("hidden");$("game").classList.remove("hidden");
+$("headerUser").textContent=player.name;
+render();showPage("home");
 }
-
-async function loadState(){
-const {data,error}=await client.from("soul_players")
-.select("*").eq("user_id",user.id).maybeSingle();
-
-if(error){console.error(error);return;}
-if(data){
-state.points=Number(data.points)||0;
-state.power=Number(data.power)||1;
-state.passive=Number(data.passive)||0;
-state.level=Number(data.level)||1;
-state.upgrades=Number(data.upgrades)||0;
-state.character=data.character||"Kâşif";
-}else{
-const {error:e}=await client.from("soul_players").insert({
-user_id:user.id,points:0,power:1,passive:0,level:1,
-upgrades:0,character:"Kâşif"
-});
-if(e)console.error(e);
+function logout(){
+save();player=null;localStorage.removeItem("soul_current");
+$("game").classList.add("hidden");$("auth").classList.remove("hidden");
+$("headerUser").textContent="Uzayın kapılarını aç";
 }
+function clickSoul(){
+player.points+=player.power;player.total+=player.power;player.xp+=player.power;
+if(player.xp>=player.level*100){player.xp-=player.level*100;player.level++}
+save();render();
 }
-
-async function save(){
-if(!user||busy)return;
-busy=true;
-const {error}=await client.from("soul_players").upsert({
-user_id:user.id,
-points:Math.floor(state.points),
-power:state.power,
-passive:state.passive,
-level:state.level,
-upgrades:state.upgrades,
-character:state.character,
-updated_at:new Date().toISOString()
-},{onConflict:"user_id"});
-busy=false;
-if(error)console.error(error);
+function cost(item){
+return Math.floor(item.base*Math.pow(1.65,player.upgrades[item.id]||0));
 }
-
-function collect(){
-state.points+=state.power;
-state.level=Math.floor(Math.sqrt(state.points/150))+1;
-render();
+function buy(id){
+const item=upgrades.find(x=>x.id===id);
+const price=cost(item);
+if(player.points<price)return alert("Yeterli SoulPoint yok!");
+player.points-=price;
+player.upgrades[id]=(player.upgrades[id]||0)+1;
+if(id==="tap")player.power++;
+if(id==="auto")player.passive++;
+if(id==="reactor")player.passive+=5;
+save();render();
 }
-
-function buy(i){
-const x=upgrades[i];
-const cost=Math.ceil(x.cost*Math.pow(1.55,state.upgrades));
-if(state.points<cost)return;
-state.points-=cost;
-state.power+=x.power;
-state.upgrades++;
-render();
-save();
-}
-
 function render(){
-$("points").textContent=Math.floor(state.points).toLocaleString("tr-TR");
-$("power").textContent=state.power;
-$("passive").textContent=state.passive;
-$("level").textContent=state.level;
-$("upgrades").innerHTML=upgrades.map((x,i)=>{
-const cost=Math.ceil(x.cost*Math.pow(1.55,state.upgrades));
-return `<div class="item"><div><b>${x.name}</b><br><small>+${x.power} tık gücü</small></div><button onclick="buy(${i})" ${state.points<cost?"disabled":""}>${cost} SP</button></div>`;
-}).join("");
-$("chars").innerHTML=["Kâşif 🧑‍🚀","Gölge Avcısı 🥷","Yıldız Kâhini 🔮","Ruh Kralı 👑"].map(x=>
-`<div class="item"><b>${x}</b><button onclick="choose('${x}')">Seç</button></div>`
-).join("");
+if(!player)return;
+$("points").textContent=Math.floor(player.points).toLocaleString("tr-TR");
+$("power").textContent=player.power;
+$("passive").textContent=player.passive;
+$("level").textContent=player.level;
+$("xpBar").style.width=Math.min(100,player.xp/(player.level*100)*100)+"%";
+$("xpText").textContent=player.xp+" / "+player.level*100+" XP";
+$("clickInfo").textContent="Her dokunuşta +"+player.power+" SoulPoint";
+$("profileName").textContent=player.name;
+$("totalPoints").textContent=Math.floor(player.total).toLocaleString("tr-TR");
+$("profileLevel").textContent=player.level;
+$("profilePower").textContent=player.power;
+$("shopItems").innerHTML="";
+upgrades.forEach(item=>{
+const price=cost(item);
+const div=document.createElement("div");div.className="item";
+const info=document.createElement("div");
+const title=document.createElement("b");title.textContent=item.name;
+const desc=document.createElement("div");desc.className="muted";desc.textContent=item.desc;
+const count=document.createElement("small");count.textContent="Seviye: "+(player.upgrades[item.id]||0);
+info.append(title,document.createElement("br"),desc,count);
+const btn=document.createElement("button");btn.textContent=price.toLocaleString("tr-TR")+" SP";
+btn.disabled=player.points<price;btn.onclick=()=>buy(item.id);
+div.append(info,btn);$("shopItems").append(div);
+});
+const sorted=[...users].sort((a,b)=>b.total-a.total);
+$("leaderList").innerHTML="";
+sorted.forEach((u,i)=>{
+const div=document.createElement("div");div.className="item";
+const name=document.createElement("span");name.textContent=(i+1)+". "+u.name;
+const score=document.createElement("b");score.textContent=Math.floor(u.total).toLocaleString("tr-TR")+" SP";
+div.append(name,score);$("leaderList").append(div);
+});
 }
-
-function choose(x){
-state.character=x;
-save();
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+$(id).classList.remove("hidden");
 }
-
-async function saveName(){
-const n=$("newname").value.trim();
-if(n.length<2||n.length>20)return alert("İsim 2-20 karakter olmalı.");
-$("player").textContent=n;
-const {error}=await client.from("soul_players").update({name:n}).eq("user_id",user.id);
-if(error)alert("Önce veritabanı ayarlarını tamamlamalıyız.");
-}
-
-setInterval(()=>{
-if(!user)return;
-state.points+=state.passive;
-state.level=Math.floor(Math.sqrt(state.points/150))+1;
+function tab(id,btn){
+showPage(id);
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
 render();
+}
+function adminLogin(){
+if($("adminPass").value!=="Soul1221..")return $("adminInfo").textContent="Şifre hatalı.";
+$("adminTools").classList.remove("hidden");
+}
+function adminAdd(){
+const amount=Number($("adminAmount").value);
+if(!Number.isFinite(amount)||amount<=0||amount>1000000)return $("adminInfo").textContent="Geçersiz miktar.";
+player.points+=amount;player.total+=amount;save();render();
+$("adminInfo").textContent="Puan eklendi.";
+}
+setInterval(()=>{
+if(player&&player.passive>0){
+player.points+=player.passive;player.total+=player.passive;
+save();render();
+}
 },1000);
-
-setInterval(save,5000);
-
-client.auth.onAuthStateChange(()=>load());
-load();
+if(current){
+player=users.find(u=>u.name===current)||null;
+if(player)openGame();
+}
 </script>
 </body>
 </html>

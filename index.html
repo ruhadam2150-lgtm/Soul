@@ -1,166 +1,396 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SOUL | Galactic Explorer</title>
+<title>SOUL - SOULMA:Beyond</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050914;color:#e9f4ff;font-family:Arial,sans-serif;overflow:hidden}
-#game{height:100dvh;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 40%,#142b50,#050914 75%)}
-header{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#081426dd;border-bottom:1px solid #29446a}
-.logo{font-size:21px;font-weight:900;letter-spacing:4px;color:#83cfff}
-.stats{font-size:10px;color:#b7d9ff;text-align:right;line-height:1.5}
-#scene{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 50%,#132c50 0%,#091326 50%,#040812 100%)}
-canvas{position:absolute;width:100%;height:100%;inset:0}
-#planet{position:absolute;width:min(48vw,190px);aspect-ratio:1;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 28%,#8deaff,#2878ad 30%,#12335f 65%,#07152e 80%);box-shadow:inset -20px -10px 35px #020715,0 0 45px #36aaff55;transition:all .5s}
-#planet:after{content:"";position:absolute;inset:15% -12%;border:3px solid #86d9ff66;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 12px #60caff66}
-#ship{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);font-size:35px;filter:drop-shadow(0 0 10px #55cfff)}
-#planetname{position:absolute;top:10px;left:12px;font-size:10px;color:#a9d9ff;letter-spacing:1px}
-#coords{position:absolute;right:12px;top:10px;color:#7d9fc9;font-size:9px}
-#notice{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#0c1d34cc;border:1px solid #31557c;border-radius:20px;padding:7px 12px;font-size:10px;color:#bde6ff;white-space:nowrap}
-#bottom{height:65px;flex-shrink:0;background:#081426ed;border-top:1px solid #29446a;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
-.nav{border:0;background:transparent;color:#9eb9d9;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:49px}
-.nav span{width:31px;height:31px;border-radius:10px;background:#152b49;border:1px solid #294b72;display:grid;place-items:center;font-size:16px}
-.nav.active span{background:#164c70;border-color:#57caff;box-shadow:0 0 12px #31baff44}
-#panel{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,340px);max-height:75%;overflow:auto;background:#0b1729f5;border:1px solid #39628b;border-radius:17px;padding:15px;box-shadow:0 15px 50px #000a;display:none}
-#panel h3{margin:0 0 12px;color:#8fdcff}
-.close{float:right;background:#263d5b;color:white;border:0;border-radius:8px;padding:5px 9px}
-.item{padding:10px;background:#142640;border:1px solid #28476a;border-radius:10px;margin:7px 0;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.action{background:#176b99;color:white;border:0;padding:7px 10px;border-radius:8px;font-size:11px}
-#controls{position:absolute;left:12px;bottom:17px;display:grid;grid-template-columns:repeat(3,32px);gap:3px}
-#controls button{height:30px;width:32px;background:#122c4cbb;border:1px solid #47749b;color:#d6f3ff;border-radius:8px;font-size:13px}
-#controls button:active{background:#2875a5}
-#auth{position:absolute;inset:0;z-index:10;background:#050914;display:flex;align-items:center;justify-content:center;padding:20px}
-.authbox{width:min(100%,340px);background:#0c192c;border:1px solid #34547c;border-radius:18px;padding:23px;text-align:center}
-.authbox input{width:100%;margin:6px 0;background:#07101e;color:white;border:1px solid #294568;border-radius:9px;padding:12px}
-.authbox button{background:#1679aa;color:white;border:0;border-radius:9px;padding:11px;width:100%;margin-top:8px}
-.small{font-size:10px;color:#839fbe;line-height:1.5}
+body{margin:0;background:#050914;color:white;font-family:Arial;overflow:hidden}
+#game{height:100dvh;position:relative;overflow:hidden}
+#world{position:absolute;inset:0}
+#world canvas{width:100%;height:100%;display:block}
+#top{position:absolute;top:0;left:0;right:0;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#030916dd,transparent);pointer-events:none}
+.logo{font-size:20px;font-weight:900;letter-spacing:4px;color:#83cfff}
+.stats{text-align:right;font-size:10px;color:#c8e6ff;line-height:1.6}
+#planetname{position:absolute;top:65px;left:12px;font-size:10px;letter-spacing:1px;color:#a9dcff;background:#07182c99;padding:7px 10px;border-radius:20px}
+#bottom{position:absolute;bottom:0;left:0;right:0;height:62px;background:#081426e8;border-top:1px solid #29446a;display:flex;justify-content:space-around;align-items:center}
+.nav{border:0;background:none;color:#abc5e1;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav span{width:30px;height:30px;border-radius:9px;background:#172d4c;display:grid;place-items:center;font-size:16px}
+#movement{position:absolute;bottom:80px;left:15px;display:grid;grid-template-columns:repeat(3,40px);gap:4px}
+#movement button{height:39px;background:#102c4acc;border:1px solid #4b82ad;border-radius:11px;color:white;font-size:17px;touch-action:none}
+#actions{position:absolute;bottom:88px;right:14px;display:flex;flex-direction:column;gap:8px}
+#actions button{background:#116c96dd;color:white;border:1px solid #67cfff66;border-radius:50%;width:53px;height:53px;font-size:19px;touch-action:none}
+#actions small{text-align:center;font-size:9px;color:#c3e5ff}
+#panel{position:absolute;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,340px);max-height:65%;overflow:auto;background:#09172af5;border:1px solid #39628b;border-radius:16px;padding:14px;z-index:4}
+#panel h3{color:#8edaff;margin:0 0 12px}
+#panel button{background:#176b99;border:0;color:white;border-radius:8px;padding:8px}
+#panel .item{padding:10px;background:#152a45;border-radius:9px;margin:7px 0;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+#close{float:right}
+#message{position:absolute;bottom:153px;left:50%;transform:translateX(-50%);font-size:10px;color:#c9edff;background:#081b30c9;padding:8px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
+#login{position:absolute;inset:0;background:#050914;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+#loginbox{background:#0d1b30;border:1px solid #315578;padding:22px;border-radius:17px;width:100%;max-width:330px;text-align:center}
+#login input{background:#06101e;border:1px solid #345477;border-radius:8px;padding:12px;color:white;width:100%;margin:12px 0}
+#login button{width:100%;background:#087eae;border:0;padding:12px;color:white;border-radius:9px;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="game">
-<header>
- <div class="logo">SOUL</div>
- <div class="stats"><b id="level">LV. 1</b> · <span id="xp">0 XP</span><br>🪙 <span id="coins">100</span></div>
-</header>
-<div id="scene">
- <canvas id="stars"></canvas>
- <div id="planet"></div>
- <div id="planetname">🌍 DÜNYA · GÜVENLİ BÖLGE</div>
- <div id="coords">SEKTÖR 001</div>
- <div id="ship">🚀</div>
- <div id="controls">
- <span></span><button onclick="move(0,-12)">▲</button><span></span>
- <button onclick="move(-12,0)">◀</button><button onclick="move(0,12)">▼</button><button onclick="move(12,0)">▶</button>
+ <div id="world"></div>
+ <div id="top">
+  <div class="logo">SOUL</div>
+  <div class="stats">
+   <b id="level">LV. 1</b> · <span id="xp">0 XP</span><br>
+   🪙 <span id="coins">100</span>
+  </div>
  </div>
- <div id="notice">Galaksiyi keşfetmeye hazırsın.</div>
+ <div id="planetname">🌍 DÜNYA · KEŞİF</div>
+
+ <div id="movement">
+  <span></span><button data-dir="forward">▲</button><span></span>
+  <button data-dir="left">◀</button><button data-dir="back">▼</button><button data-dir="right">▶</button>
+ </div>
+
+ <div id="actions">
+  <button id="collect">✦</button><small>TOPLA</small>
+  <button id="jump">↟</button><small>ZIPLA</small>
+ </div>
+
+ <div id="message">Gezegeni keşfetmeye başla!</div>
+
  <div id="panel">
-  <button class="close" onclick="closePanel()">✕</button>
+  <button id="close" onclick="closePanel()">✕</button>
   <h3 id="paneltitle">SOUL</h3>
   <div id="panelcontent"></div>
  </div>
-</div>
-<nav id="bottom">
- <button class="nav active" onclick="openPanel('Keşif','🌌')"><span>⌖</span>Keşif</button>
- <button class="nav" onclick="openPanel('Envanter','🎒')"><span>▣</span>Çanta</button>
- <button class="nav" onclick="openPanel('Market','◇')"><span>◆</span>Market</button>
- <button class="nav" onclick="openPanel('Galaksi','◎')"><span>◉</span>Galaksi</button>
- <button class="nav" onclick="openPanel('Profil','♙')"><span>♙</span>Profil</button>
-</nav>
-<div id="auth">
- <div class="authbox">
-  <div class="logo">SOUL</div>
-  <h2>GALAKSİ SENİ BEKLİYOR</h2>
-  <p class="small">Uzayı keşfet. Kaynak topla. Güçlen.</p>
-  <input id="username" placeholder="Oyuncu adın" maxlength="18">
-  <button onclick="login()">OYUNA BAŞLA</button>
-  <p class="small">Bu ilk arayüz demosudur. Hesap ve bulut kayıt sistemi sonraki aşamada Supabase'e bağlanacaktır.</p>
+
+ <div id="bottom">
+  <button class="nav" onclick="openPanel('Keşif')"><span>⌖</span>Keşif</button>
+  <button class="nav" onclick="openPanel('Envanter')"><span>▣</span>Çanta</button>
+  <button class="nav" onclick="openPanel('Market')"><span>◇</span>Market</button>
+  <button class="nav" onclick="openPanel('Galaksi')"><span>◎</span>Galaksi</button>
+  <button class="nav" onclick="openPanel('Profil')"><span>♙</span>Profil</button>
+ </div>
+
+ <div id="login">
+  <div id="loginbox">
+   <div class="logo">SOUL</div>
+   <h3>GALACTIC EXPLORER</h3>
+   <p style="font-size:11px;color:#9cb8d6">Galaksiyi keşfet. Kendi hikâyeni yaz.</p>
+   <input id="name" placeholder="Oyuncu adın" maxlength="18">
+   <button onclick="startGame()">KEŞFE BAŞLA</button>
+  </div>
  </div>
 </div>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-let player={name:'',xp:0,level:1,coins:100,crystals:0,iron:0,planet:0};
-let inventory={Kristal:0,Demir:0};
-const planets=[
- {name:'DÜNYA',color:['#8deaff','#2878ad','#12335f'],reward:'Demir'},
- {name:'MARS',color:['#ffbd83','#d45d3c','#63251d'],reward:'Demir'},
- {name:'FROST',color:['#e2faff','#65bce5','#214d79'],reward:'Kristal'},
- {name:'INFERNO',color:['#ffe08a','#e65b25','#631b17'],reward:'Kristal'},
- {name:'NEBULA',color:['#e6aaff','#9c55d5','#40206c'],reward:'Kristal'}
-];
-function notice(t){$('notice').textContent=t}
-function update(){
- $('level').textContent='LV. '+player.level;
- $('xp').textContent=player.xp+' XP';
- $('coins').textContent=player.coins;
-}
-function login(){
- let n=$('username').value.trim();
- if(!n){notice('Önce oyuncu adını yaz.');return}
- player.name=n;
- $('auth').style.display='none';
- notice('Hoş geldin '+n+'! Galaksi seni bekliyor.');
-}
-function move(x,y){
- let ship=$('ship'),r=ship.getBoundingClientRect(),scene=$('scene').getBoundingClientRect();
- let nx=Math.max(25,Math.min(scene.width-25,r.left-scene.left+r.width/2+x));
- let ny=Math.max(65,Math.min(scene.height-25,r.top-scene.top+r.height/2+y));
- ship.style.left=nx/scene.width*100+'%';ship.style.top=ny/scene.height*100+'%';
-}
-function openPanel(name,icon){
- $('panel').style.display='block';$('paneltitle').textContent=icon+' '+name;
- let c=$('panelcontent');
- if(name==='Envanter'){
- c.innerHTML='<div class="item">💎 Kristal <b>'+inventory.Kristal+'</b></div><div class="item">⛏️ Demir <b>'+inventory.Demir+'</b></div><div class="item">🪙 Altın <b>'+player.coins+'</b></div>';
- }else if(name==='Market'){
- c.innerHTML='<div class="item">🧪 Enerji paketi <button class="action" onclick="buy(25)">25 🪙 Al</button></div><div class="item">🚀 Motor geliştirme <button class="action" onclick="buy(75)">75 🪙 Al</button></div>';
- }else if(name==='Galaksi'){
- c.innerHTML=planets.map((p,i)=>'<div class="item">🪐 '+p.name+' <button class="action" onclick="travel('+i+')">Git</button></div>').join('');
- }else if(name==='Profil'){
- c.innerHTML='<div class="item">👤 '+player.name+'</div><div class="item">⭐ Seviye <b>'+player.level+'</b></div><div class="item">✨ XP <b>'+player.xp+'</b></div><div class="item">🪙 Altın <b>'+player.coins+'</b></div>';
- }else{
- c.innerHTML='<div class="item">🪐 '+planets[player.planet].name+'</div><div class="item">⛏️ Kaynak topla <button class="action" onclick="collect()">Topla</button></div><div class="item">⭐ Keşif görevi <button class="action" onclick="collect()">Keşfet</button></div>';
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
  }
 }
-function closePanel(){$('panel').style.display='none'}
-function travel(i){
- player.planet=i;
- let p=planets[i];
- $('planet').style.background='radial-gradient(circle at 30% 28%,'+p.color[0]+','+p.color[1]+' 35%,'+p.color[2]+' 75%,#020715)';
- $('planetname').textContent='🪐 '+p.name;
- $('coords').textContent='SEKTÖR 00'+(i+1);
- closePanel();notice(p.name+' gezegenine ulaştın!');
- player.xp+=15;checkLevel();update();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const world=$('world');
+
+let playerName='Gezgin';
+let xp=0,level=1,coins=100;
+let inventory={Kristal:0,Demir:0,AlienEnerjisi:0};
+let currentPlanet=0;
+let collected=[];
+let moving={forward:false,back:false,left:false,right:false};
+let jumpTime=0;
+
+const planets=[
+ {name:'DÜNYA',radius:16,color:0x328cbb,ground:0x376b55,sky:0x102b51,resource:'Demir'},
+ {name:'MARS',radius:16,color:0xc66b47,ground:0x9a5139,sky:0x57251e,resource:'Demir'},
+ {name:'FROST',radius:16,color:0x83c8e5,ground:0x9ac9dd,sky:0x174b73,resource:'Kristal'},
+ {name:'INFERNO',radius:16,color:0xd95a27,ground:0x683026,sky:0x441a16,resource:'AlienEnerjisi'},
+ {name:'NEBULA',radius:16,color:0x9a64ce,ground:0x654b87,sky:0x25153e,resource:'Kristal'}
+];
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071226);
+scene.fog=new THREE.FogExp2(0x071226,0.006);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+world.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xa8d9ff,0x283344,2));
+const sun=new THREE.DirectionalLight(0xffffff,3);
+sun.position.set(-20,30,15);
+sun.castShadow=true;
+scene.add(sun);
+
+const starsGeo=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<1600;i++){
+ const r=90+Math.random()*300;
+ const a=Math.random()*Math.PI*2;
+ const b=Math.acos(2*Math.random()-1);
+ starPositions.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));
 }
+starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const starField=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc6e5ff,size:.65}));
+scene.add(starField);
+
+let planetGroup=new THREE.Group();
+scene.add(planetGroup);
+let terrain,player,crystals=[];
+let normal=new THREE.Vector3(0,1,0);
+let forward=new THREE.Vector3(0,0,-1);
+let right=new THREE.Vector3(1,0,0);
+let groundRadius=16;
+
+function heightAt(v){
+ return Math.sin(v.x*17+v.z*11)*.22+
+        Math.sin(v.y*23+v.x*9)*.17+
+        Math.sin(v.z*29-v.y*7)*.12;
+}
+
+function createPlanet(index){
+ currentPlanet=index;
+ const p=planets[index];
+ while(planetGroup.children.length)planetGroup.remove(planetGroup.children[0]);
+ crystals=[];
+ groundRadius=p.radius;
+
+ const geo=new THREE.SphereGeometry(p.radius,100,72);
+ const pos=geo.attributes.position;
+ const colors=[];
+ const base=new THREE.Color(p.ground);
+ const high=new THREE.Color(p.color);
+ for(let i=0;i<pos.count;i++){
+  const v=new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)).normalize();
+  const h=heightAt(v);
+  const r=p.radius+h;
+  pos.setXYZ(i,v.x*r,v.y*r,v.z*r);
+  const c=base.clone().lerp(high,THREE.MathUtils.clamp(h+.4,0,1)*.55);
+  colors.push(c.r,c.g,c.b);
+ }
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+
+ terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+  vertexColors:true,roughness:.9,metalness:.02
+ }));
+ terrain.receiveShadow=true;
+ planetGroup.add(terrain);
+
+ // Ufukta atmosfer halkası
+ const atmosphere=new THREE.Mesh(
+  new THREE.SphereGeometry(p.radius+.3,64,48),
+  new THREE.MeshBasicMaterial({color:p.color,transparent:true,opacity:.055,side:THREE.BackSide})
+ );
+ planetGroup.add(atmosphere);
+
+ // Dağlar ve kayalar
+ for(let i=0;i<95;i++){
+  const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();
+  const h=heightAt(v);
+  const rock=new THREE.Mesh(
+   new THREE.DodecahedronGeometry(.3+Math.random()*1.1,0),
+   new THREE.MeshStandardMaterial({color:index===2?0xa4d8ec:index===3?0x65372a:0x596b78,roughness:1})
+  );
+  rock.position.copy(v).multiplyScalar(p.radius+h+.15);
+  rock.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);
+  rock.scale.y=1+Math.random()*2;
+  rock.castShadow=true;
+  planetGroup.add(rock);
+ }
+
+ // Toplanabilir kristaller
+ for(let i=0;i<24;i++){
+  const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();
+  const crystal=new THREE.Mesh(
+   new THREE.OctahedronGeometry(.48+Math.random()*.35),
+   new THREE.MeshStandardMaterial({color:index===2?0x79eaff:index===3?0xff843b:0x62f2db,emissive:index===3?0x8e2d08:0x075477,emissiveIntensity:1.2,roughness:.2,metalness:.4})
+  );
+  crystal.position.copy(v).multiplyScalar(p.radius+heightAt(v)+.5);
+  crystal.userData={collected:false};
+  crystal.castShadow=true;
+  planetGroup.add(crystal);
+  crystals.push(crystal);
+ }
+
+ // Başlangıç konumu
+ normal.set(0,1,0);
+ forward.set(0,0,-1);
+ right.set(1,0,0);
+ updatePlayerPosition();
+ $('planetname').textContent='🪐 '+p.name+' · KEŞİF';
+ scene.background=new THREE.Color(p.sky);
+ scene.fog.color=new THREE.Color(p.sky);
+}
+
+function makePlayer(){
+ player=new THREE.Group();
+ const suit=new THREE.MeshStandardMaterial({color:0xe8f4ff,roughness:.55});
+ const dark=new THREE.MeshStandardMaterial({color:0x18334d,metalness:.6,roughness:.3});
+ const visor=new THREE.MeshStandardMaterial({color:0x44caff,metalness:.8,roughness:.15,emissive:0x0c3a60});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.65,5,10),suit);
+ body.position.y=.85;body.castShadow=true;player.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),suit);
+ head.position.y=1.55;head.castShadow=true;player.add(head);
+ const glass=new THREE.Mesh(new THREE.SphereGeometry(.26,20,16),visor);
+ glass.scale.set(1,.7,.5);glass.position.set(0,1.57,-.22);player.add(glass);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.65,.3),dark);
+ pack.position.set(0,.95,.48);player.add(pack);
+ for(let s of [-1,1]){
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.43),dark);
+  boot.position.set(s*.24,.12,-.02);player.add(boot);
+ }
+ scene.add(player);
+}
+
+function updatePlayerPosition(){
+ const r=groundRadius+heightAt(normal)+.05;
+ player.position.copy(normal).multiplyScalar(r);
+ const up=normal.clone();
+ const f=forward.clone().projectOnPlane(up).normalize();
+ right.crossVectors(f,up).normalize();
+ f.crossVectors(up,right).normalize();
+ const basis=new THREE.Matrix4().makeBasis(right,up,f);
+ player.quaternion.setFromRotationMatrix(basis);
+}
+
+function updateCamera(){
+ const up=normal.clone();
+ const f=forward.clone().projectOnPlane(up).normalize();
+ const target=player.position.clone().add(up.clone().multiplyScalar(1.3));
+ camera.position.copy(player.position)
+  .add(up.clone().multiplyScalar(4.2))
+  .add(f.clone().multiplyScalar(-7));
+ camera.up.copy(up);
+ camera.lookAt(target);
+}
+
+function movePlayer(){
+ let dx=0,dz=0;
+ if(moving.forward)dz+=1;
+ if(moving.back)dz-=1;
+ if(moving.left)dx-=1;
+ if(moving.right)dx+=1;
+ if(!dx&&!dz)return;
+
+ const dir=forward.clone().multiplyScalar(dz)
+  .add(right.clone().multiplyScalar(dx)).normalize();
+ const step=.095;
+ normal.add(dir.multiplyScalar(step/groundRadius)).normalize();
+ forward.projectOnPlane(normal).normalize();
+ if(forward.length()<.01)forward.set(0,0,-1).projectOnPlane(normal).normalize();
+ updatePlayerPosition();
+}
+
 function collect(){
- let type=planets[player.planet].reward;
+ let nearest=null,dist=3.2;
+ for(const c of crystals){
+  if(c.userData.collected)continue;
+  const d=c.position.distanceTo(player.position);
+  if(d<dist){dist=d;nearest=c}
+ }
+ if(!nearest){message('Yakınında toplanabilir kristal yok.');return}
+ nearest.userData.collected=true;
+ nearest.visible=false;
+ const type=planets[currentPlanet].resource;
  inventory[type]=(inventory[type]||0)+1;
- player.xp+=10;player.coins+=5;
- checkLevel();update();notice(type+' topladın! +10 XP');
+ xp+=20;coins+=5;
+ checkLevel();updateStats();
+ message(type+' topladın! +20 XP');
 }
+
 function checkLevel(){
- while(player.xp>=player.level*100){player.xp-=player.level*100;player.level++}
+ while(xp>=level*100){xp-=level*100;level++;message('SEVİYE ATLADIN! LV. '+level)}
 }
-function buy(price){
- if(player.coins<price){notice('Yeterli altının yok!');return}
- player.coins-=price;update();notice('Satın alma başarılı!');
- openPanel('Market','◇');
+function updateStats(){
+ $('level').textContent='LV. '+level;
+ $('xp').textContent=xp+' XP';
+ $('coins').textContent=coins;
 }
-const canvas=$('stars'),ctx=canvas.getContext('2d');let stars=[];
-function resize(){
- canvas.width=canvas.clientWidth*devicePixelRatio;
- canvas.height=canvas.clientHeight*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
- stars=Array.from({length:90},()=>({x:Math.random()*canvas.clientWidth,y:Math.random()*canvas.clientHeight,r:Math.random()*1.4+.3,a:Math.random()}));
+let messageTimer;
+function message(t){
+ $('message').textContent=t;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>$('message').textContent='Keşfetmeye devam et!',2400);
 }
-function draw(){
- ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
- stars.forEach(s=>{s.a+=.015;ctx.fillStyle='rgba(180,220,255,'+(.25+Math.abs(Math.sin(s.a))*.6)+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
- requestAnimationFrame(draw);
+
+function openPanel(name){
+ const panel=$('panel'),content=$('panelcontent');
+ panel.style.display='block';
+ $('paneltitle').textContent=name;
+ if(name==='Envanter'){
+  content.innerHTML=Object.entries(inventory).map(([k,v])=>'<div class="item">💎 '+k+' <b>'+v+'</b></div>').join('')+'<div class="item">🪙 Altın <b>'+coins+'</b></div>';
+ }else if(name==='Galaksi'){
+  content.innerHTML=planets.map((p,i)=>'<div class="item">🪐 '+p.name+' <button onclick="window.travel('+i+')">İNİŞ YAP</button></div>').join('');
+ }else if(name==='Market'){
+  content.innerHTML='<div class="item">🧪 Enerji paketi <button onclick="window.buy(25)">25 🪙</button></div><div class="item">🚀 Uzay motoru <button onclick="window.buy(75)">75 🪙</button></div>';
+ }else if(name==='Profil'){
+  content.innerHTML='<div class="item">👤 '+playerName+'</div><div class="item">⭐ Seviye '+level+'</div><div class="item">✨ XP '+xp+'</div><div class="item">🪙 '+coins+' altın</div>';
+ }else{
+  content.innerHTML='<div class="item">🌍 '+planets[currentPlanet].name+'</div><div class="item">Yüzeyde hareket etmek için ok tuşlarını kullan.</div><div class="item">✦ Kristallerin yanına yaklaş ve topla.</div>';
+ }
 }
-window.addEventListener('resize',resize);resize();draw();update();
+window.travel=(i)=>{
+ createPlanet(i);
+ closePanel();
+ message(planets[i].name+' gezegenine iniş yapıldı!');
+};
+window.buy=(cost)=>{
+ if(coins<cost){message('Yeterli altının yok!');return}
+ coins-=cost;updateStats();message('Satın alma başarılı!');
+ openPanel('Market');
+};
+window.closePanel=()=>{$('panel').style.display='none'};
+
+$('collect').addEventListener('click',collect);
+$('jump').addEventListener('click',()=>{jumpTime=1;message('Zıpladın!')});
+
+document.querySelectorAll('[data-dir]').forEach(btn=>{
+ const d=btn.dataset.dir;
+ const start=e=>{e.preventDefault();moving[d]=true};
+ const stop=e=>{e.preventDefault();moving[d]=false};
+ btn.addEventListener('pointerdown',start);
+ btn.addEventListener('pointerup',stop);
+ btn.addEventListener('pointercancel',stop);
+ btn.addEventListener('pointerleave',stop);
+});
+
+function startGame(){
+ playerName=$('name').value.trim()||'Gezgin';
+ $('login').style.display='none';
+ message('Hoş geldin '+playerName+'!');
+}
+window.startGame=startGame;
+
+makePlayer();
+createPlanet(0);
+updateStats();
+
+function animate(){
+ requestAnimationFrame(animate);
+ movePlayer();
+ for(const c of crystals)if(c.visible)c.rotation.y+=.012;
+ if(jumpTime>0){player.position.add(normal.clone().multiplyScalar(.12));jumpTime-=.07}
+ updateCamera();
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>

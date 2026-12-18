@@ -3,162 +3,417 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b18">
-<title>SOUL UNIVERSE</title>
+<meta name="theme-color" content="#090b1b">
+<title>HYPNOS — Gezegenlerin Sırrı</title>
 <style>
-:root{--bg:#070914;--panel:#11172a;--panel2:#18213a;--text:#edf3ff;--muted:#91a0bd;--cyan:#42e8ff;--purple:#a879ff;--gold:#ffd166;--green:#5dffa5;--red:#ff647c;--border:rgba(140,170,255,.16)}
-*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 20% 0%,#20204b 0%,transparent 38%),radial-gradient(ellipse at 90% 30%,#14294b 0%,transparent 35%),var(--bg);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--border);background:#202b49;border-radius:10px;padding:10px 13px;transition:.2s}button:hover{filter:brightness(1.2);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:rgba(7,9,20,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
-.logo{font-size:22px;font-weight:1000;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 18px #42e8ff77}.top-stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#141c31;border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:12px}.stat b{color:var(--gold)}
-.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:15px;max-width:1500px;margin:auto;padding:15px}.sidebar{background:rgba(17,23,42,.9);border:1px solid var(--border);border-radius:15px;padding:12px;height:max-content;position:sticky;top:76px}.side-title{font-size:11px;color:var(--muted);letter-spacing:2px;margin:10px 8px}.nav-btn{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;border-color:transparent}.nav-btn.active{background:linear-gradient(90deg,#263d68,#20203f);border-color:#42e8ff55;color:var(--cyan)}
-main{min-width:0}.page{display:none}.page.active{display:block}.panel{background:linear-gradient(145deg,rgba(22,31,56,.96),rgba(12,17,33,.96));border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 12px 40px #0003}
-h1,h2,h3{margin-top:0}h1{font-size:26px}h2{font-size:19px}h3{font-size:15px}.muted{color:var(--muted)}.small{font-size:12px}.hero{min-height:230px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#080b18ee,#080b1844),radial-gradient(circle at 75% 45%,#8b58ff66,transparent 28%),radial-gradient(circle at 80% 55%,#34dfff55,transparent 45%),#111a36;overflow:hidden}.hero h1{font-size:clamp(28px,5vw,48px);margin-bottom:8px}.hero h1 span{color:var(--cyan)}.hero p{max-width:580px;color:#c0cbe4;line-height:1.6}
-.primary{background:linear-gradient(110deg,#2578a8,#7046b5);border:0;font-weight:bold}.danger{background:#642b42}.success{background:#145b48}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.purple{color:var(--purple)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px}.planet-card,.item-card,.boss-card{position:relative;background:linear-gradient(145deg,#1b2949,#11182c);border:1px solid var(--border);border-radius:14px;padding:12px;min-width:0}.planet-card{cursor:pointer;overflow:hidden}.planet-card:hover{border-color:var(--cyan);transform:translateY(-3px)}.planet-art{height:100px;display:grid;place-items:center;font-size:65px;filter:drop-shadow(0 0 18px #70baff66)}.planet-name{font-weight:bold;margin:7px 0}.planet-info{font-size:11px;color:var(--muted)}.locked{opacity:.55}.tag{display:inline-block;padding:4px 7px;border-radius:6px;font-size:10px;background:#263453;margin:3px 2px 3px 0}
-.progress{height:9px;background:#080d1b;border-radius:20px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#32dfff,#a879ff);width:0%}.action-row{display:flex;gap:8px;flex-wrap:wrap}.action-row button{flex:1}.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item-card{text-align:center}.item-icon{font-size:34px;margin:6px}.item-name{font-size:12px;font-weight:bold}.item-rarity{font-size:10px;margin:5px}.common{color:#cbd5e1}.uncommon{color:#5dffa5}.rare{color:#54c8ff}.epic{color:#bb8cff}.legendary{color:#ffd166}.mythic{color:#ff718f}.ancient{color:#ff9c48}
-.inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.inventory-slot{min-height:110px;background:#0c1428;border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}.inventory-slot .item-icon{font-size:28px}
-input{background:#080e1e;color:white;border:1px solid var(--border);border-radius:9px;padding:10px;width:100%;outline:none}input:focus{border-color:var(--cyan)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;background:#1d3151;border:1px solid var(--cyan);border-radius:10px;padding:12px 18px;box-shadow:0 5px 30px #0009;display:none;max-width:90%}.toast.show{display:block;animation:toastIn .2s}@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.mission-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}.mission-row:last-child{border:0}.bottom-nav{display:none}.muted-line{border-bottom:1px solid var(--border);padding:8px 0}
-@media(max-width:750px){.layout{display:block;padding:9px}.sidebar{display:none}.topbar{padding:9px}.logo{font-size:18px}.top-stats{gap:4px}.stat{font-size:10px;padding:6px}.bottom-nav{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;overflow-x:auto;background:#090e1ef2;border-top:1px solid var(--border);padding:7px 4px;gap:4px}.bottom-nav button{flex:1;min-width:55px;font-size:10px;padding:8px 4px}main{padding-bottom:70px}.two-col{grid-template-columns:1fr}.hero{min-height:190px}.panel{padding:12px}}
+:root{
+  --bg:#090b1b;--panel:#141832;--panel2:#1b2142;--line:#343c70;
+  --text:#f3f4ff;--muted:#a8afd5;--cyan:#6de7ff;--violet:#a78bfa;
+  --pink:#ff80c8;--gold:#ffd36b;--green:#76f0b0;--red:#ff7185;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#293064 0,#10142d 38%,var(--bg) 78%);color:var(--text);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#252c58;color:var(--text);padding:10px 14px;border-radius:12px;transition:.18s}
+button:hover{transform:translateY(-2px);border-color:var(--cyan);filter:brightness(1.15)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+header{position:sticky;top:0;z-index:5;background:#0b0e20eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 4%;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:1000;letter-spacing:3px;color:var(--cyan);font-size:22px;text-shadow:0 0 18px #55dfff66}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);padding:7px 11px;border-radius:12px;font-size:13px}
+nav{display:flex;gap:7px;flex-wrap:wrap;padding:14px 4%;justify-content:center}
+nav button.active{background:linear-gradient(120deg,#4b3a91,#17677c);border-color:var(--cyan)}
+main{width:min(1100px,94%);margin:8px auto 50px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(130deg,#202754,#321e53 55%,#123c55);border:1px solid #5965a5;border-radius:22px;padding:25px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-45px;top:-90px;background:radial-gradient(circle,#b9a4ff66,#7b5cff00 70%);pointer-events:none}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(27px,5vw,44px);margin-bottom:8px}
+h2{font-size:23px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:15px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}
+.card h3{margin-bottom:7px}
+.planet-art{height:105px;display:grid;place-items:center;font-size:66px;filter:drop-shadow(0 0 17px #9b8cff55)}
+.primary{background:linear-gradient(110deg,#6651c8,#167e9a);border-color:#8bdbff}
+.gold{background:linear-gradient(110deg,#7e5c20,#9a4c79);border-color:#f4ce75}
+.good{color:var(--green)}.bad{color:var(--red)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.progress{height:9px;background:#080b19;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));width:0;transition:width .3s}
+.item-icon{font-size:30px}
+.small{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--cyan)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252d59;border:1px solid var(--cyan);padding:12px 18px;border-radius:12px;z-index:20;transition:.2s;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+input{background:#0c1025;color:white;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin:6px 0}
+.admin-box{max-width:500px;margin:20px auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:560px){header{justify-content:center}.stats{justify-content:center}nav button{padding:8px 10px;font-size:13px}.hero{padding:19px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="logo">✦ SOUL</div><div class="top-stats"><div class="stat">🪙 <b id="coinDisplay">0</b></div><div class="stat">💎 <b id="gemDisplay">0</b></div><div class="stat">⭐ Seviye <b id="levelDisplay">1</b></div><div class="stat">⚡ <b id="energyDisplay">0</b></div></div></header>
-<div class="layout">
-<aside class="sidebar"><div class="side-title">ANA MENÜ</div>
-<button class="nav-btn active" data-page="home">🏠 Ana üs</button><button class="nav-btn" data-page="planets">🪐 Gezegenler</button><button class="nav-btn" data-page="inventory">🎒 Envanter</button><button class="nav-btn" data-page="missions">📜 Görevler</button><button class="nav-btn" data-page="shop">🛒 Mağaza</button><button class="nav-btn" data-page="craft">⚒️ Üretim</button><button class="nav-btn" data-page="bosses">👾 Bosslar</button><button class="nav-btn" data-page="profile">👤 Profil</button><div class="side-title">YÖNETİM</div><button class="nav-btn" data-page="admin">🔐 Admin paneli</button></aside>
+<header>
+  <div class="logo">✦ HYPNOS</div>
+  <div class="stats">
+    <div class="stat">🪙 <b id="coins">100</b></div>
+    <div class="stat">✨ Seviye <b id="level">1</b></div>
+    <div class="stat">🧠 Odak <b id="focus">0</b></div>
+  </div>
+</header>
+<nav id="navigation">
+  <button class="active" data-page="home">Ana üs</button>
+  <button data-page="planets">Gezegenler</button>
+  <button data-page="market">Market</button>
+  <button data-page="inventory">Çantam</button>
+  <button data-page="missions">Görevler</button>
+  <button data-page="admin">Admin</button>
+</nav>
 <main>
-<section class="page active" id="page-home"><div class="panel hero"><div class="tag">GALAKSİYEYE HOŞ GELDİN</div><h1>SOUL <span>UNIVERSE</span></h1><p>Yıldızların ötesine yolculuk başlıyor. Gezegenleri keşfet, güçlü ekipmanlar üret, bossları yen ve evrenin en güçlü kaşifi ol!</p><div class="action-row"><button class="primary" onclick="showPage('planets')">🚀 Keşfe başla</button><button onclick="showPage('inventory')">🎒 Envanterim</button></div></div>
-<div class="two-col"><div class="panel"><h2>🧑‍🚀 Kaşif durumu</h2><div class="mission-row"><span>Oyuncu</span><b id="playerName">Soul Kaşifi</b></div><div class="mission-row"><span>Seviye</span><b id="homeLevel">1</b></div><div class="mission-row"><span>Deneyim</span><b id="xpText">0 / 100 XP</b></div><div class="progress"><span id="xpBar"></span></div><div class="mission-row"><span>Keşfedilen gezegen</span><b id="discoveredCount">1</b></div></div>
-<div class="panel"><h2>⚡ Hızlı işlemler</h2><button class="primary" style="width:100%;margin:4px 0" onclick="collectEnergy()">⚡ Enerji topla</button><button style="width:100%;margin:4px 0" onclick="dailyReward()">🎁 Günlük ödül</button><button style="width:100%;margin:4px 0" onclick="luckyFind()">🍀 Şanslı keşif</button><button style="width:100%;margin:4px 0" onclick="showPage('missions')">📜 Görevleri gör</button></div></div>
-<div class="panel"><h2>🌌 Günün keşfi</h2><div class="two-col"><div class="planet-art">🪐</div><div><h3 id="dailyPlanetName">Nebula</h3><p class="muted small">Nadir kristaller ve gizemli yaratıklarla dolu bir dünya.</p><button onclick="showPage('planets')">Gezegenleri incele</button></div></div></div></section>
-<section class="page" id="page-planets"><div class="panel"><h1>🪐 Gezegen keşfi</h1><p class="muted">Gezegenleri keşfet. Bazıları seviye şartı ister.</p><div class="grid" id="planetGrid"></div></div><div class="panel" id="planetDetail"><h2>Bir gezegen seç</h2><p class="muted">Detayları burada göreceksin.</p></div></section>
-<section class="page" id="page-inventory"><div class="panel"><h1>🎒 Envanter</h1><p class="muted">Topladığın eşyalar burada saklanır.</p><div class="action-row"><button onclick="filterInventory('all')">Tümü</button><button onclick="filterInventory('weapon')">Silah</button><button onclick="filterInventory('armor')">Zırh</button><button onclick="filterInventory('resource')">Kaynak</button></div><div class="inventory-grid" id="inventoryGrid" style="margin-top:12px"></div></div><div class="panel"><h2>🛡️ Donanım</h2><div id="equipmentArea" class="two-col"></div></div></section>
-<section class="page" id="page-missions"><div class="panel"><h1>📜 Görev panosu</h1><p class="muted">Görevleri tamamla ve ödüller kazan.</p><div id="missionList"></div></div></section>
-<section class="page" id="page-shop"><div class="panel"><h1>🛒 Galaktik mağaza</h1><p class="muted">SoulPoint ile ekipman satın al.</p><div class="grid" id="shopGrid"></div></div></section>
-<section class="page" id="page-craft"><div class="panel"><h1>⚒️ Üretim merkezi</h1><p class="muted">Kaynaklarını kullanarak yeni ekipmanlar üret.</p><div id="craftList"></div></div></section>
-<section class="page" id="page-bosses"><div class="panel"><h1>👾 Boss arenası</h1><p class="muted">Bossları yen ve özel ödüller kazan.</p><div class="grid" id="bossGrid"></div></div><div class="panel" id="bossBattle"><h2>Arena hazır</h2><p class="muted">Bir boss seçerek savaşı başlat.</p></div></section>
-<section class="page" id="page-profile"><div class="panel"><h1>👤 Kaşif profili</h1><div class="two-col"><div><label class="small muted">Oyuncu adın</label><input id="nameInput" maxlength="20" placeholder="Oyuncu adını yaz"><button class="primary" style="margin-top:8px" onclick="saveName()">Adı kaydet</button></div><div><h3>İstatistikler</h3><p>Toplanan enerji: <b id="totalEnergy">0</b></p><p>Yenilen boss: <b id="bossWins">0</b></p><p>Üretilen eşya: <b id="craftedCount">0</b></p><p>Toplam güç: <b id="powerText">0</b></p></div></div></div><div class="panel"><h2>⚡ Karakter geliştirmeleri</h2><div class="grid" id="upgradeArea"></div></div><div class="panel"><h2>💾 Kayıt işlemleri</h2><div class="action-row"><button onclick="exportSave()">Kayıdı dışa aktar</button><label style="flex:1"><input type="file" accept="application/json" onchange="importSave(this.files[0])"></label></div></div></section>
-<section class="page" id="page-admin"><div class="panel"><h1>🔐 Yönetici paneli</h1><p class="muted">Yönetici araçlarına erişmek için şifreyi gir.</p><input id="adminPassword" type="password" placeholder="Admin şifresi"><button class="primary" style="margin-top:8px" onclick="unlockAdmin()">Panele gir</button><div id="adminContent" style="display:none;margin-top:18px"><h2>⚙️ Yönetim araçları</h2><div class="two-col"><div><label class="small muted">Eklenecek SoulPoint</label><input id="adminCoins" type="number" value="1000"><button onclick="adminAddCoins()">Para ekle</button></div><div><label class="small muted">Eklenecek kristal</label><input id="adminGems" type="number" value="100"><button onclick="adminAddGems()">Kristal ekle</button></div></div><div class="two-col" style="margin-top:10px"><div><label class="small muted">Verilecek seviye</label><input id="adminLevel" type="number" value="10"><button onclick="adminSetLevel()">Seviye ayarla</button></div><div><label class="small muted">Verilecek eşya adı</label><input id="adminItem" placeholder="Soul Kılıcı"><button onclick="adminGiveItem()">Eşya ver</button></div></div><button class="danger" style="margin-top:15px" onclick="resetGame()">Oyunu sıfırla</button><p class="small muted">Bu tek dosyalı sürümde admin şifresi kaynak kodundan görülebilir; güvenli sunucu yetkilendirmesi değildir.</p></div></div></section>
-</main></div>
-<nav class="bottom-nav"><button onclick="showPage('home')">🏠<br>Ana üs</button><button onclick="showPage('planets')">🪐<br>Gezegen</button><button onclick="showPage('inventory')">🎒<br>Çanta</button><button onclick="showPage('missions')">📜<br>Görev</button><button onclick="showPage('shop')">🛒<br>Mağaza</button><button onclick="showPage('profile')">👤<br>Profil</button></nav>
-<div class="toast" id="toast"></div>
+<section class="page active" id="home">
+  <div class="hero">
+    <span class="tag">ZİHİNSEL KEŞİF MACERASI</span>
+    <h1>Hypnos evrenine hoş geldin.</h1>
+    <p class="muted">Beş gizemli gezegeni keşfet, odak kristalleri topla, ekipmanlarını geliştir ve kendi üs hikâyeni oluştur.</p>
+    <button class="primary" onclick="quickFocus()">🌀 Odaklan ve enerji topla</button>
+    <button onclick="changePage('planets')">Gezegenleri keşfet</button>
+    <div class="progress"><span id="xpbar"></span></div>
+    <div class="small" id="xptext">0 / 100 XP</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>🌌 Keşif günlüğü</h3><p class="muted" id="journal">Henüz bir gezegen keşfetmedin.</p></div>
+    <div class="card"><h3>🎯 Günlük hedef</h3><p>3 kez odaklan ve 1 gezegen keşfet.</p><div class="progress"><span id="dailybar"></span></div><div class="small" id="dailytext">0 / 4 tamamlandı</div></div>
+    <div class="card"><h3>🪄 Aktif ekipman</h3><p id="equipped">Henüz ekipman takmadın.</p></div>
+  </div>
+</section>
+<section class="page" id="planets">
+  <div class="row"><div><h2>Beş uzak gezegen</h2><p class="muted">Her gezegen farklı kaynaklar ve sürprizler barındırır.</p></div><span class="tag">5 BÖLGE</span></div>
+  <div class="grid" id="planetGrid"></div>
+</section>
+<section class="page" id="market">
+  <div class="row"><div><h2>Galaktik market</h2><p class="muted">Topladığın kredilerle 50 farklı eşya satın al.</p></div><span class="tag">50 EŞYA</span></div>
+  <input id="itemSearch" placeholder="Eşya ara..." oninput="renderMarket()">
+  <div class="grid" id="marketGrid"></div>
+</section>
+<section class="page" id="inventory">
+  <h2>Çantam ve ekipmanlarım</h2>
+  <p class="muted">Satın aldığın eşyaları burada görebilir ve kullanabilirsin.</p>
+  <div class="grid" id="inventoryGrid"></div>
+</section>
+<section class="page" id="missions">
+  <h2>Keşif görevleri</h2>
+  <p class="muted">Görevleri tamamlayarak kredi ve deneyim kazan.</p>
+  <div class="grid" id="missionGrid"></div>
+</section>
+<section class="page" id="admin">
+  <div id="adminLogin" class="card admin-box">
+    <h2>🔐 Yönetici girişi</h2>
+    <p class="muted">Yönetim araçlarını açmak için şifreyi gir.</p>
+    <input id="adminPassword" type="password" placeholder="Admin şifresi">
+    <button class="primary" onclick="adminLogin()">Panele gir</button>
+  </div>
+  <div id="adminPanel" style="display:none">
+    <div class="hero"><h2>⚙️ HYPNOS yönetim merkezi</h2><p>Oyun ekonomisini ve oyuncu ilerlemesini yönet.</p></div>
+    <div class="grid">
+      <div class="card"><h3>💰 Kredi ekle</h3><input id="creditAmount" type="number" value="500"><button onclick="adminAddCoins()">Kredi ekle</button></div>
+      <div class="card"><h3>✨ Seviye ayarla</h3><input id="levelAmount" type="number" value="5"><button onclick="adminSetLevel()">Seviyeyi ayarla</button></div>
+      <div class="card"><h3>🧠 Odak puanı</h3><input id="focusAmount" type="number" value="100"><button onclick="adminAddFocus()">Odak ekle</button></div>
+      <div class="card"><h3>🎁 Tüm eşyalar</h3><button onclick="adminGiveAll()">50 eşyayı çantaya ekle</button></div>
+      <div class="card"><h3>💾 Kayıt yönetimi</h3><button onclick="saveGame()">Oyunu kaydet</button> <button onclick="resetGame()">Oyunu sıfırla</button></div>
+      <div class="card"><h3>📊 Oyuncu durumu</h3><p id="adminStats"></p></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>HYPNOS • Kurgusal, rahatlatıcı keşif ve tıklama oyunu</footer>
+<div id="toast"></div>
 <script>
 "use strict";
-const ADMIN_PASSWORD="CHATGPT<3SOUL",SAVE_KEY="soul_universe_save_v2";
-const PLANETS=[
-["Dünya","🌍",1,"Başlangıç bölgesi","İnsanlığın evi. Yolculuğun burada başlıyor.",30],
-["Ay","🌕",2,"Sessiz kraterler","Eski uzay üslerinin kalıntıları.",45],
-["Mars","🔴",3,"Kızıl çöl","Kızıl kumların altında değerli madenler.",60],
-["Venüs","🟠",5,"Asit bulutları","Sıcak atmosferinde nadir kaynaklar.",85],
-["Jüpiter","🪐",7,"Fırtına kuşağı","Devasa fırtınalar ve güçlü yaratıklar.",110],
-["Satürn","🪐",9,"Halka istasyonu","Halkalarının arasında gizli madenler.",140],
-["Neptün","🔵",12,"Buz okyanusu","Dondurucu okyanuslarda gizemli canlılar.",180],
-["Uranüs","🩵",15,"Kristal vadisi","Mavi kristallerle kaplı uzak dünya.",220],
-["Titan","🌑",18,"Metan gölleri","Turuncu sislerin altında sırlar.",270],
-["Vulkan","🌋",22,"Magma çekirdeği","Lav nehirleri ve ateş yaratıkları.",330],
-["Gölge","🌘",26,"Karanlık geçit","Eski teknolojilerin saklandığı yer.",400],
-["Nebula","🌌",30,"Bulutsu denizi","Yıldız tozları arasında enerji.",500],
-["Kristal","💎",35,"Kristal ormanı","Dev kristal sütunları.",650],
-["Fırtına","🌪️",40,"Kasırga kıtası","Sürekli değişen hava akımları.",800],
-["Ateş","🔥",45,"Alev denizi","Gezegenin yüzeyi durmaksızın yanıyor.",950],
-["Buzul","❄️",50,"Sonsuz buz","Buz mağaralarında değerli kaynaklar.",1200],
-["Hayalet","👻",55,"Unutulmuş şehir","Terk edilmiş şehirlerde kayıp makineler.",1500],
-["Zaman","⌛",60,"Zaman yarığı","Zamanın farklı aktığı boyut.",1900],
-["Soul","💠",70,"Soul çekirdeği","Evrenin merkezindeki enerji.",2500],
-["Eternia","✨",85,"Sonsuzluk","En güçlü kaşiflerin son dünyası.",5000]
-].map((p,i)=>({id:i+1,name:p[0],icon:p[1],level:p[2],zone:p[3],description:p[4],reward:p[5]}));
-const RESOURCE_POOL=[["Demir Cevheri","🪨"],["Ay Taşı","🌙"],["Kızıl Kristal","🔴"],["Nebula Tozu","🌌"],["Soul Parçası","💠"],["Plazma Hücresi","🔋"],["Buz Kristali","🧊"],["Magma Çekirdeği","🔥"],["Kozmik Lif","✨"],["Antik Parça","🏺"],["Zaman Kristali","⌛"]];
-const SHOP_ITEMS=[
-{id:"laser",name:"Basit Lazer",icon:"🔫",type:"weapon",price:120,power:8,rarity:"common"},
-{id:"sword",name:"Ay Kılıcı",icon:"⚔️",type:"weapon",price:350,power:18,rarity:"uncommon"},
-{id:"armor1",name:"Kaşif Zırhı",icon:"🛡️",type:"armor",price:220,power:12,rarity:"common"},
-{id:"crystal",name:"Mavi Kristal",icon:"💎",type:"resource",price:90,power:0,rarity:"rare"},
-{id:"pet1",name:"Mini Robot",icon:"🤖",type:"pet",price:500,power:15,rarity:"epic"},
-{id:"potion",name:"Can İksiri",icon:"🧪",type:"consumable",price:100,power:0,rarity:"common"},
-{id:"plasma",name:"Plazma Tüfeği",icon:"🔫",type:"weapon",price:900,power:45,rarity:"rare"},
-{id:"soularmor",name:"Soul Zırhı",icon:"🛡️",type:"armor",price:2500,power:100,rarity:"legendary"}
+
+/* -------------------------------------------------------
+   HYPNOS GAME DATA
+   ------------------------------------------------------- */
+
+const PLANETS = [
+ {id:"luna",name:"Lunaris",icon:"🌙",color:"#b7c9ff",desc:"Ay ışığıyla parlayan sessiz kristal vadileri.",cost:0,reward:18},
+ {id:"mira",name:"Mirage",icon:"🪐",color:"#ffb5df",desc:"Pembe sislerin arasında kayıp tapınaklar.",cost:80,reward:25},
+ {id:"solara",name:"Solara",icon:"☀️",color:"#ffd36b",desc:"Altın kumlar ve sıcak enerji fırtınaları.",cost:160,reward:32},
+ {id:"nox",name:"Nox",icon:"🌑",color:"#a78bfa",desc:"Karanlıkta parlayan mavi mantar ormanları.",cost:260,reward:42},
+ {id:"aether",name:"Aether",icon:"🔮",color:"#6de7ff",desc:"Bulutların üstünde süzülen eski bir dünya.",cost:400,reward:55}
 ];
-const RECIPES=[
-{id:"r1",name:"Gelişmiş Lazer",icon:"🔫",type:"weapon",power:35,rarity:"rare",cost:250,materials:["Demir Cevheri","Plazma Hücresi"]},
-{id:"r2",name:"Kristal Zırh",icon:"🛡️",type:"armor",power:50,rarity:"epic",cost:400,materials:["Kızıl Kristal","Buz Kristali"]},
-{id:"r3",name:"Soul Kılıcı",icon:"⚔️",type:"weapon",power:100,rarity:"legendary",cost:1200,materials:["Soul Parçası","Antik Parça"]},
-{id:"r4",name:"Nebula Kolyesi",icon:"📿",type:"accessory",power:75,rarity:"epic",cost:850,materials:["Nebula Tozu","Ay Taşı"]},
-{id:"r5",name:"Magma Baltası",icon:"🪓",type:"weapon",power:150,rarity:"mythic",cost:2200,materials:["Magma Çekirdeği","Antik Parça"]},
-{id:"r6",name:"Eternia Muhafızı",icon:"🛡️",type:"armor",power:300,rarity:"ancient",cost:5000,materials:["Soul Parçası","Zaman Kristali"]}
+
+const ITEM_NAMES = [
+ ["Odak Kristali","💎",20,"Tüketilebilir"],["Ay Tozu","🌙",25,"Kaynak"],["Yıldız Pelerini","🧥",120,"Ekipman"],
+ ["Rüya Feneri","🏮",95,"Ekipman"],["Zihin Küresi","🔮",150,"Ekipman"],["Enerji İksiri","🧪",35,"Tüketilebilir"],
+ ["Gümüş Anahtar","🗝️",65,"Görev eşyası"],["Kozmik Harita","🗺️",90,"Araç"],["Kristal Kılıç","⚔️",180,"Ekipman"],
+ ["Bulut Botu","👢",110,"Ekipman"],["Işık Miğferi","🪖",140,"Ekipman"],["Gölge Pelerini","🥷",170,"Ekipman"],
+ ["Rüya Çiçeği","🌸",30,"Kaynak"],["Güneş Taşı","🟠",75,"Kaynak"],["Aytaşı Kolye","📿",130,"Ekipman"],
+ ["Yıldız Asası","🪄",220,"Ekipman"],["Sis Şişesi","🌫️",45,"Tüketilebilir"],["Zaman Kum Saati","⌛",200,"Araç"],
+ ["Galaksi Rozeti","🏅",100,"Koleksiyon"],["Mini Uydu","🛰️",250,"Araç"],["Kristal Eldiven","🧤",155,"Ekipman"],
+ ["Işık Kanadı","🪽",300,"Ekipman"],["Nox Mantarı","🍄",40,"Kaynak"],["Aether Tüyü","🪶",55,"Kaynak"],
+ ["Meteor Parçası","☄️",85,"Kaynak"],["Rüya Maskesi","🎭",145,"Ekipman"],["Enerji Kalkanı","🛡️",230,"Ekipman"],
+ ["Yıldız Küpü","🧊",115,"Koleksiyon"],["Kozmik Saat","⌚",190,"Araç"],["Lunaris Tacı","👑",350,"Ekipman"],
+ ["Pembe Kristal","🩷",60,"Kaynak"],["Altın Pusula","🧭",125,"Araç"],["Gölge Feneri","🔦",80,"Araç"],
+ ["Astral Kitap","📘",210,"Araç"],["Göktaşı Zırhı","🥋",280,"Ekipman"],["Bulut Kavanozu","🫙",50,"Kaynak"],
+ ["Zihin Yüzüğü","💍",175,"Ekipman"],["Kozmik Piyano","🎹",320,"Koleksiyon"],["Rahatlama Çayı","🍵",28,"Tüketilebilir"],
+ ["Yankı Kristali","🪩",105,"Kaynak"],["Rüya Tavşanı","🐇",240,"Evcil dost"],["Işık Tilkisi","🦊",290,"Evcil dost"],
+ ["Mini Golem","🗿",330,"Evcil dost"],["Yıldız Balığı","🐠",135,"Evcil dost"],["Galaksi Kedisi","🐈",400,"Evcil dost"],
+ ["Sis Pelerini","🧣",100,"Ekipman"],["Güneş Gözlüğü","🕶️",70,"Ekipman"],["Kozmik Sırt Çantası","🎒",160,"Ekipman"],
+ ["Kristal Taç","💠",260,"Ekipman"],["Sonsuzluk Küresi","♾️",500,"Efsane"]
 ];
-const BOSSES=[
-{id:1,name:"Ay Muhafızı",icon:"🌑",level:2,hp:100,damage:8,reward:150,xp:40},
-{id:2,name:"Mars Yokedicisi",icon:"👹",level:5,hp:260,damage:15,reward:350,xp:90},
-{id:3,name:"Fırtına Devi",icon:"🌪️",level:10,hp:600,damage:25,reward:700,xp:160},
-{id:4,name:"Nebula Ejderhası",icon:"🐉",level:20,hp:1300,damage:40,reward:1500,xp:300},
-{id:5,name:"Gölge İmparatoru",icon:"👿",level:35,hp:3000,damage:65,reward:3500,xp:550},
-{id:6,name:"Soul Koruyucusu",icon:"💠",level:55,hp:6500,damage:100,reward:8000,xp:1000},
-{id:7,name:"Eternia Tanrısı",icon:"✨",level:80,hp:15000,damage:160,reward:20000,xp:2500}
+
+const ITEMS = ITEM_NAMES.map((entry,index)=>({
+ id:"item_"+index,name:entry[0],icon:entry[1],price:entry[2],type:entry[3],
+ description:entry[0]+" koleksiyonuna ait özel bir Hypnos eşyası."
+}));
+
+const MISSIONS = [
+ {id:"focus3",name:"İlk sakinlik",desc:"3 kez odaklan.",goal:3,type:"focus",reward:60,xp:30},
+ {id:"visit1",name:"Yeni ufuklar",desc:"Bir gezegeni keşfet.",goal:1,type:"visits",reward:80,xp:45},
+ {id:"buy2",name:"Alışveriş zamanı",desc:"2 eşya satın al.",goal:2,type:"buys",reward:75,xp:35},
+ {id:"focus10",name:"Derin odak",desc:"Toplam 10 kez odaklan.",goal:10,type:"focus",reward:150,xp:80},
+ {id:"visit5",name:"Galaksi gezgini",desc:"5 gezegeni de keşfet.",goal:5,type:"visits",reward:250,xp:120}
 ];
-const MISSIONS=[
-{id:1,title:"İlk adım",description:"10 enerji topla.",target:10,type:"energy",reward:100,xp:25},
-{id:2,title:"Uzay kaşifi",description:"3 keşif yap.",target:3,type:"explore",reward:180,xp:40},
-{id:3,title:"Eşya koleksiyoncusu",description:"5 eşya kazan.",target:5,type:"items",reward:250,xp:55},
-{id:4,title:"Güçlen",description:"Bir eşya üret.",target:1,type:"craft",reward:300,xp:70},
-{id:5,title:"İlk zafer",description:"Bir boss yen.",target:1,type:"boss",reward:500,xp:100},
-{id:6,title:"Galaksi turu",description:"5 farklı gezegen keşfet.",target:5,type:"planets",reward:700,xp:130},
-{id:7,title:"Zengin kaşif",description:"1000 SoulPoint kazan.",target:1000,type:"coins",reward:400,xp:90}
-];
-const UPGRADES=[{id:"power",name:"Saldırı gücü",icon:"⚔️",description:"Saldırı gücünü artır.",cost:250,amount:5},{id:"health",name:"Maksimum can",icon:"❤️",description:"Maksimum canını artır.",cost:300,amount:25},{id:"energy",name:"Enerji kapasitesi",icon:"⚡",description:"Enerji kapasiteni artır.",cost:200,amount:10}];
-function newPlayer(){return{name:"Soul Kaşifi",coins:500,gems:10,level:1,xp:0,energy:50,maxEnergy:100,health:100,maxHealth:100,power:10,inventory:[],explored:[1],equipment:{weapon:null,armor:null},missionProgress:{energy:0,explore:0,items:0,craft:0,boss:0,planets:1,coins:0},claimedMissions:[],totalEnergy:0,bossWins:0,craftedCount:0,lastDaily:""}}
-function loadPlayer(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return newPlayer();const data=JSON.parse(raw);return{...newPlayer(),...data,missionProgress:{...newPlayer().missionProgress,...(data.missionProgress||{})},equipment:{...newPlayer().equipment,...(data.equipment||{})}}}catch(e){return newPlayer()}}
-let player=loadPlayer(),selectedPlanet=null,currentBoss=null,battleState=null,inventoryFilter="all",adminUnlocked=false,toastTimer=null;
-const $=id=>document.getElementById(id),fmt=n=>Math.floor(Number(n)||0).toLocaleString("tr-TR");
-function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(player));updateUI()}
-function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="profile")renderUpgrades();window.scrollTo(0,0)}
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-function updateUI(){ $("coinDisplay").textContent=fmt(player.coins);$("gemDisplay").textContent=fmt(player.gems);$("levelDisplay").textContent=player.level;$("energyDisplay").textContent=fmt(player.energy);$("playerName").textContent=player.name;$("homeLevel").textContent=player.level;$("xpText").textContent=fmt(player.xp)+" / "+fmt(player.level*100)+" XP";$("xpBar").style.width=Math.min(100,player.xp/(player.level*100)*100)+"%";$("discoveredCount").textContent=player.explored.length;$("totalEnergy").textContent=fmt(player.totalEnergy);$("bossWins").textContent=player.bossWins;$("craftedCount").textContent=player.craftedCount;$("powerText").textContent=fmt(player.power);if($("nameInput"))$("nameInput").value=player.name}
-function addXP(amount){player.xp+=amount;while(player.xp>=player.level*100){player.xp-=player.level*100;player.level++;player.maxHealth+=5;player.health=player.maxHealth;player.power+=2;toast("⭐ Seviye atladın! Yeni seviye: "+player.level)}}
-function addItem(item){const copy={...item,uid:"i_"+Date.now()+"_"+Math.random().toString(36).slice(2)};player.inventory.push(copy);player.missionProgress.items++;checkMissions();return copy}
-function randomResource(){const r=RESOURCE_POOL[Math.floor(Math.random()*RESOURCE_POOL.length)];return{name:r[0],baseName:r[0],icon:r[1],type:"resource",power:0,price:50,rarity:"common"}}
-function grantRandomItem(){const pool=[{name:"Yıldız Kılıcı",icon:"⚔️",type:"weapon",power:20,price:250,rarity:"rare"},{name:"Kaşif Zırhı",icon:"🛡️",type:"armor",power:15,price:200,rarity:"uncommon"},{name:"Nebula Kolyesi",icon:"📿",type:"accessory",power:35,price:500,rarity:"epic"},{name:"Mini Ejderha",icon:"🐉",type:"pet",power:25,price:600,rarity:"legendary"}];const item=pool[Math.floor(Math.random()*pool.length)];addItem({...item,baseName:item.name});toast("🎁 Eşya kazandın: "+item.name);saveGame();renderInventory()}
-function collectEnergy(){const amount=10+Math.floor(Math.random()*11);player.energy=Math.min(player.maxEnergy,player.energy+amount);player.totalEnergy+=amount;player.missionProgress.energy+=amount;checkMissions();addXP(5);saveGame();toast("⚡ "+amount+" enerji topladın!")}
-function dailyReward(){const today=new Date().toLocaleDateString("en-CA");if(player.lastDaily===today){toast("Günlük ödülünü zaten aldın.");return}player.lastDaily=today;player.coins+=300;player.gems+=3;addXP(30);saveGame();toast("🎁 Günlük ödül: 300 SoulPoint ve 3 kristal!")}
-function isPlanetUnlocked(p){return player.level>=p.level||player.explored.includes(p.id)}
-function renderPlanets(){const grid=$("planetGrid");grid.innerHTML="";PLANETS.forEach(p=>{const unlocked=isPlanetUnlocked(p);const card=document.createElement("div");card.className="planet-card"+(unlocked?"":" locked");card.innerHTML=`<div class="planet-art">${p.icon}</div><div class="planet-name">${p.name}</div><div class="planet-info">${p.zone}</div><span class="tag">Seviye ${p.level}</span><span class="tag">${unlocked?"Açık":"🔒 Kilitli"}</span>`;card.onclick=()=>selectPlanet(p.id);grid.appendChild(card)})}
-function selectPlanet(id){const p=PLANETS.find(x=>x.id===id);selectedPlanet=p;const area=$("planetDetail");const unlocked=isPlanetUnlocked(p);area.innerHTML=`<h2>${p.icon} ${p.name}</h2><p class="muted">${p.description}</p><p>📍 Bölge: <b>${p.zone}</b></p><p>🔓 Gerekli seviye: <b>${p.level}</b></p><p>🪙 Keşif ödülü: <b class="gold">${fmt(p.reward)} SoulPoint</b></p><div class="action-row"><button class="primary" ${unlocked?"":"disabled"} onclick="explorePlanet(${p.id})">🚀 Gezegeni keşfet</button><button ${unlocked?"":"disabled"} onclick="scanPlanet()">🔎 Kaynak tara (5 enerji)</button></div>`}
-function explorePlanet(id){const p=PLANETS.find(x=>x.id===id);if(!isPlanetUnlocked(p)){toast("Bu gezegen için seviyen yetersiz.");return}if(player.energy<10){toast("Keşif için 10 enerji gerekli.");return}player.energy-=10;player.coins+=p.reward;player.missionProgress.explore++;if(!player.explored.includes(id)){player.explored.push(id);player.missionProgress.planets++}addXP(20+p.level);if(Math.random()<.45){const item=randomResource();addItem(item);toast("Keşif tamamlandı! "+item.name+" buldun.")}else toast(p.name+" keşfedildi! "+fmt(p.reward)+" SoulPoint kazandın.");checkMissions();saveGame();renderPlanets();selectPlanet(id)}
-function scanPlanet(){if(!selectedPlanet||!isPlanetUnlocked(selectedPlanet)){toast("Önce açık bir gezegen seç.");return}if(player.energy<5){toast("Tarama için 5 enerji gerekiyor.");return}player.energy-=5;for(let i=0;i<2+Math.floor(Math.random()*2);i++)addItem(randomResource());player.coins+=Math.floor(selectedPlanet.reward*.1);addXP(15);saveGame();renderInventory();toast("🔎 Tarama tamamlandı! Kaynaklar bulundu.")}
-function filterInventory(type){inventoryFilter=type;renderInventory()}
-function renderInventory(){const grid=$("inventoryGrid");if(!grid)return;grid.innerHTML="";const items=player.inventory.filter(i=>inventoryFilter==="all"||i.type===inventoryFilter);if(!items.length){grid.innerHTML='<p class="muted">Bu kategoride eşya yok.</p>';return}items.forEach(item=>{const slot=document.createElement("div");slot.className="inventory-slot";slot.innerHTML=`<div class="item-icon">${item.icon||"📦"}</div><div class="item-name">${item.name}</div><div class="item-rarity ${item.rarity||"common"}">${item.rarity||"common"}</div><div class="small muted">Güç: ${item.power||0}</div><div class="action-row"><button onclick="equipItem('${item.uid}')">Kuşan</button><button onclick="sellItem('${item.uid}')">Sat</button></div>`;grid.appendChild(slot)});const eq=$("equipmentArea");eq.innerHTML=`<div class="panel"><b>⚔️ Silah</b><p>${player.equipment.weapon||"Takılı değil"}</p></div><div class="panel"><b>🛡️ Zırh</b><p>${player.equipment.armor||"Takılı değil"}</p></div>`}
-function equipItem(uid){const item=player.inventory.find(i=>i.uid===uid);if(!item)return;if(!["weapon","armor"].includes(item.type)){toast("Bu eşya kuşanılamaz.");return}player.equipment[item.type]=item.name;recalculatePower();saveGame();renderInventory();toast(item.name+" kuşanıldı.")}
-function recalculatePower(){let bonus=0;for(const type of ["weapon","armor"]){const name=player.equipment[type];const item=player.inventory.find(i=>i.name===name);if(item)bonus+=Number(item.power)||0}player.power=Math.max(10,player.power,10+bonus)}
-function sellItem(uid){const i=player.inventory.findIndex(x=>x.uid===uid);if(i<0)return;const item=player.inventory[i];const value=Math.max(5,Math.floor((item.price||50)*.4));player.inventory.splice(i,1);player.coins+=value;saveGame();renderInventory();toast(item.name+" satıldı: "+value+" SoulPoint")}
-function renderMissions(){const area=$("missionList");area.innerHTML="";MISSIONS.forEach(m=>{const done=player.claimedMissions.includes(m.id);let progress=0;if(m.type==="coins")progress=Math.min(m.target,player.missionProgress.coins);else progress=Math.min(m.target,player.missionProgress[m.type]||0);const row=document.createElement("div");row.className="mission-row";row.innerHTML=`<div style="flex:1"><b>${m.title}</b><div class="small muted">${m.description}</div><div class="progress"><span style="width:${progress/m.target*100}%"></span></div><div class="small muted">${fmt(progress)} / ${m.target} • 🪙 ${m.reward} • ⭐ ${m.xp} XP</div></div><button ${done||progress<m.target?"disabled":""} onclick="claimMission(${m.id})">${done?"Alındı":"Ödülü al"}</button>`;area.appendChild(row)})}
-function checkMissions(){renderMissions()}
-function claimMission(id){const m=MISSIONS.find(x=>x.id===id);if(!m||player.claimedMissions.includes(id))return;let progress=m.type==="coins"?player.missionProgress.coins:player.missionProgress[m.type]||0;if(progress<m.target){toast("Görev henüz tamamlanmadı.");return}player.claimedMissions.push(id);player.coins+=m.reward;addXP(m.xp);saveGame();renderMissions();toast("🏆 Görev ödülü alındı!")}
-function renderShop(){const grid=$("shopGrid");grid.innerHTML="";SHOP_ITEMS.forEach(item=>{const card=document.createElement("div");card.className="item-card";card.innerHTML=`<div class="item-icon">${item.icon}</div><div class="item-name">${item.name}</div><div class="item-rarity ${item.rarity}">${item.rarity}</div><p class="small muted">Güç: ${item.power}</p><p class="gold">${fmt(item.price)} SoulPoint</p><button class="primary" onclick="buyItem('${item.id}')">Satın al</button>`;grid.appendChild(card)})}
-function buyItem(id){const item=SHOP_ITEMS.find(x=>x.id===id);if(!item)return;if(player.coins<item.price){toast("Yeterli SoulPoint yok.");return}player.coins-=item.price;if(item.type==="consumable"){player.health=Math.min(player.maxHealth,player.health+50);toast("❤️ 50 can yenilendi.")}else{addItem({...item,baseName:item.name}) ;toast(item.name+" satın alındı!")}saveGame();renderInventory()}
-function findMaterial(name){return player.inventory.findIndex(i=>i.baseName===name||i.name===name)}
-function hasMaterials(recipe){return recipe.materials.every(name=>findMaterial(name)>=0)}
-function renderCraft(){const area=$("craftList");if(!area)return;area.innerHTML="";RECIPES.forEach(r=>{const enough=hasMaterials(r)&&player.coins>=r.cost;const card=document.createElement("div");card.className="panel";card.innerHTML=`<div class="two-col"><div><h3>${r.icon} ${r.name}</h3><span class="tag ${r.rarity}">${r.rarity}</span><p class="small muted">Güç: ${r.power} • Bedel: ${fmt(r.cost)} SoulPoint</p><p class="small">Malzemeler: ${r.materials.join(", ")}</p></div><div style="display:flex;align-items:center"><button class="primary" style="width:100%" ${enough?"":"disabled"} onclick="craftItem('${r.id}')">⚒️ Üret</button></div></div>`;area.appendChild(card)})}
-function craftItem(id){const r=RECIPES.find(x=>x.id===id);if(!r)return;if(player.coins<r.cost||!hasMaterials(r)){toast("Para veya gerekli malzeme eksik.");return}r.materials.forEach(n=>{const i=findMaterial(n);if(i>=0)player.inventory.splice(i,1)});player.coins-=r.cost;addItem({name:r.name,baseName:r.name,icon:r.icon,type:r.type,power:r.power,price:r.cost*2,rarity:r.rarity});player.craftedCount++;player.missionProgress.craft++;addXP(30);saveGame();renderCraft();renderInventory();toast("⚒️ "+r.name+" üretildi!")}
-function renderBosses(){const grid=$("bossGrid");grid.innerHTML="";BOSSES.forEach(b=>{const unlocked=player.level>=b.level;const card=document.createElement("div");card.className="boss-card"+(unlocked?"":" locked");card.innerHTML=`<div class="planet-art">${b.icon}</div><h3>${b.name}</h3><p class="small muted">Seviye ${b.level}</p><p class="small">❤️ ${fmt(b.hp)} can</p><p class="small">⚔️ ${b.damage} saldırı</p><p class="gold small">Ödül: ${fmt(b.reward)} SoulPoint</p><button style="width:100%" ${unlocked?"":"disabled"} onclick="startBoss(${b.id})">${unlocked?"⚔️ Savaş":"🔒 Kilitli"}</button>`;grid.appendChild(card)})}
-function startBoss(id){const b=BOSSES.find(x=>x.id===id);if(!b||player.level<b.level){toast("Bu boss henüz kilitli.");return}if(player.health<=0)player.health=player.maxHealth;currentBoss=b;battleState={hp:b.hp,maxHp:b.hp,active:true,turn:0};renderBattle()}
-function renderBattle(){const a=$("bossBattle");if(!a||!battleState||!currentBoss)return;const bp=Math.max(0,battleState.hp/battleState.maxHp*100),pp=Math.max(0,player.health/player.maxHealth*100);a.innerHTML=`<h2>${currentBoss.icon} ${currentBoss.name}</h2><div class="two-col"><div><h3>👾 Boss canı</h3><b>${fmt(battleState.hp)} / ${fmt(battleState.maxHp)}</b><div class="progress"><span style="width:${bp}%;background:#ff647c"></span></div></div><div><h3>🧑‍🚀 Senin canın</h3><b>${fmt(player.health)} / ${fmt(player.maxHealth)}</b><div class="progress"><span style="width:${pp}%;background:#5dffa5"></span></div></div></div><p class="muted small">Savaş turu: ${battleState.turn}</p><div class="action-row"><button class="primary" onclick="playerAttack()" ${battleState.active?"":"disabled"}>⚔️ Saldır</button><button onclick="playerSpecialAttack()" ${battleState.active?"":"disabled"}>💥 Güçlü saldırı (10 enerji)</button><button onclick="playerHeal()" ${battleState.active?"":"disabled"}>❤️ İyileş (5 enerji)</button><button onclick="leaveBattle()">Kaç</button></div><p id="battleMessage" class="muted">Savaş başladı! Hamleni seç.</p>`}
-function bossAttack(){if(!battleState||!battleState.active)return;const d=currentBoss.damage+Math.floor(Math.random()*8);player.health=Math.max(0,player.health-d);if(player.health<=0){battleState.active=false;renderBattle();$("battleMessage").textContent="💀 Yenildin! Gücünü artırıp tekrar dene.";saveGame();return}renderBattle();$("battleMessage").textContent="👾 Boss sana "+d+" hasar verdi."}
-function playerAttack(){if(!battleState?.active)return;const d=player.power+Math.floor(Math.random()*12)+5;battleState.hp=Math.max(0,battleState.hp-d);battleState.turn++;if(battleState.hp<=0){winBoss();return}renderBattle();bossAttack()}
-function playerSpecialAttack(){if(!battleState?.active)return;if(player.energy<10){toast("Özel saldırı için 10 enerji gerekli.");return}player.energy-=10;const d=player.power*2+Math.floor(Math.random()*25);battleState.hp=Math.max(0,battleState.hp-d);battleState.turn++;if(battleState.hp<=0){winBoss();return}renderBattle();bossAttack();saveGame()}
-function playerHeal(){if(!battleState?.active)return;if(player.energy<5){toast("İyileşmek için 5 enerji gerekli.");return}player.energy-=5;player.health=Math.min(player.maxHealth,player.health+35);battleState.turn++;renderBattle();$("battleMessage").textContent="❤️ 35 can yeniledin.";bossAttack();saveGame()}
-function leaveBattle(){battleState=null;currentBoss=null;$("bossBattle").innerHTML="<h2>Arena hazır</h2><p class='muted'>Savaştan ayrıldın.</p>";saveGame()}
-function winBoss(){const b=currentBoss;player.coins+=b.reward;player.missionProgress.coins+=b.reward;player.bossWins++;player.missionProgress.boss++;player.health=player.maxHealth;addXP(b.xp);grantRandomItem();checkMissions();saveGame();battleState=null;currentBoss=null;$("bossBattle").innerHTML=`<h2 class="gold">🏆 ZAFER!</h2><p>${b.name} yenildi!</p><p>🪙 ${fmt(b.reward)} SoulPoint ve ⭐ ${b.xp} XP kazandın.</p><button class="primary" onclick="renderBosses()">Arenaya dön</button>`}
-function renderUpgrades(){const area=$("upgradeArea");if(!area)return;area.innerHTML="";UPGRADES.forEach(u=>{const c=document.createElement("div");c.className="item-card";c.innerHTML=`<div class="item-icon">${u.icon}</div><h3>${u.name}</h3><p class="small muted">${u.description}</p><p class="gold">${fmt(u.cost)} SoulPoint</p><button class="primary" onclick="upgradePlayer('${u.id}')">Geliştir</button>`;area.appendChild(c)})}
-function upgradePlayer(id){const u=UPGRADES.find(x=>x.id===id);if(!u)return;if(player.coins<u.cost){toast("Yeterli SoulPoint yok.");return}player.coins-=u.cost;if(id==="power")player.power+=u.amount;if(id==="health"){player.maxHealth+=u.amount;player.health=player.maxHealth}if(id==="energy")player.maxEnergy+=u.amount;saveGame();toast(u.name+" geliştirildi!")}
-function saveName(){const n=$("nameInput").value.trim();if(!n){toast("Bir oyuncu adı yaz.");return}player.name=n.slice(0,20);saveGame();toast("Oyuncu adın kaydedildi.")}
-function unlockAdmin(){if($("adminPassword").value!==ADMIN_PASSWORD){toast("❌ Şifre yanlış!");return}adminUnlocked=true;$("adminContent").style.display="block";toast("🔓 Yönetim paneli açıldı!")}
-function requireAdmin(){if(!adminUnlocked){toast("Önce admin paneli şifresini gir.");return false}return true}
-function adminAddCoins(){if(!requireAdmin())return;const n=Math.floor(Number($("adminCoins").value));if(!Number.isFinite(n)||n<=0||n>1e8){toast("Geçerli miktar gir.");return}player.coins+=n;player.missionProgress.coins+=n;saveGame();toast(fmt(n)+" SoulPoint eklendi.")}
-function adminAddGems(){if(!requireAdmin())return;const n=Math.floor(Number($("adminGems").value));if(!Number.isFinite(n)||n<=0||n>1e6){toast("Geçerli miktar gir.");return}player.gems+=n;saveGame();toast(fmt(n)+" kristal eklendi.")}
-function adminSetLevel(){if(!requireAdmin())return;const n=Math.max(1,Math.min(100,Math.floor(Number($("adminLevel").value))));if(!Number.isFinite(n)){toast("Geçerli seviye gir.");return}player.level=n;player.xp=0;saveGame();renderBosses();renderPlanets();toast("Seviye "+n+" olarak ayarlandı.")}
-function adminGiveItem(){if(!requireAdmin())return;const name=$("adminItem").value.trim();if(!name){toast("Eşya adı yaz.");return}addItem({name,baseName:name,icon:"🎁",type:"weapon",power:100,price:1000,rarity:"legendary"});saveGame();renderInventory();toast(name+" envantere eklendi.")}
-function resetGame(){if(!requireAdmin())return;if(!confirm("Tüm oyun kaydı silinsin mi?"))return;localStorage.removeItem(SAVE_KEY);player=newPlayer();adminUnlocked=false;$("adminContent").style.display="none";refreshAll();toast("Oyun sıfırlandı.")}
-function luckyFind(){const r=Math.random();if(r<.08){player.gems+=5;toast("💎 5 kristal buldun!")}else if(
+
+/* -------------------------------------------------------
+   PLAYER DATA AND SAVE SYSTEM
+   ------------------------------------------------------- */
+
+const DEFAULT_PLAYER = {
+ coins:100,level:1,xp:0,focus:0,focusClicks:0,visits:[],inventory:[],
+ equipped:null,buys:0,claimed:[],daily:0
+};
+
+let player = loadGame();
+
+function loadGame(){
+ try{
+  const saved=localStorage.getItem("hypnos_save_v1");
+  if(!saved) return structuredClone(DEFAULT_PLAYER);
+  const parsed=JSON.parse(saved);
+  return {...structuredClone(DEFAULT_PLAYER),...parsed};
+ }catch(error){
+  console.warn("Kayıt okunamadı:",error);
+  return structuredClone(DEFAULT_PLAYER);
+ }
+}
+
+function saveGame(){
+ try{
+  localStorage.setItem("hypnos_save_v1",JSON.stringify(player));
+  toast("Oyun kaydedildi ✓");
+ }catch(error){
+  toast("Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.");
+ }
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+/* -------------------------------------------------------
+   NAVIGATION AND GENERAL UI
+   ------------------------------------------------------- */
+
+function changePage(page){
+ document.querySelectorAll(".page").forEach(section=>section.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(button=>button.classList.toggle("active",button.dataset.page===page));
+ const target=document.getElementById(page);
+ if(target) target.classList.add("active");
+ renderAll();
+}
+
+document.getElementById("navigation").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-page]");
+ if(button) changePage(button.dataset.page);
+});
+
+function updateHeader(){
+ document.getElementById("coins").textContent=player.coins.toLocaleString("tr-TR");
+ document.getElementById("level").textContent=player.level;
+ document.getElementById("focus").textContent=player.focus.toLocaleString("tr-TR");
+ const next=player.level*100;
+ document.getElementById("xpbar").style.width=Math.min(100,player.xp/next*100)+"%";
+ document.getElementById("xptext").textContent=player.xp+" / "+next+" XP";
+ document.getElementById("dailybar").style.width=Math.min(100,player.daily/4*100)+"%";
+ document.getElementById("dailytext").textContent=Math.min(4,player.daily)+" / 4 tamamlandı";
+ document.getElementById("equipped").textContent=player.equipped ? getItem(player.equipped)?.name||"Ekipman" : "Henüz ekipman takmadın.";
+ document.getElementById("journal").textContent=player.visits.length
+  ? "Keşfedilen yerler: "+player.visits.map(id=>PLANETS.find(p=>p.id===id)?.name).filter(Boolean).join(", ")
+  : "Henüz bir gezegen keşfetmedin.";
+}
+
+function renderAll(){
+ updateHeader();
+ renderPlanets();
+ renderMarket();
+ renderInventory();
+ renderMissions();
+ renderAdminStats();
+}
+
+/* -------------------------------------------------------
+   FOCUS CLICK GAME
+   ------------------------------------------------------- */
+
+function quickFocus(){
+ player.focus+=5;
+ player.focusClicks++;
+ player.coins+=3;
+ player.xp+=8;
+ player.daily=Math.min(4,player.daily+1);
+ checkLevelUp();
+ updateHeader();
+ saveQuietly();
+ toast("🌀 +5 odak, +3 kredi, +8 XP");
+}
+
+function checkLevelUp(){
+ while(player.xp>=player.level*100){
+  player.xp-=player.level*100;
+  player.level++;
+  player.coins+=25;
+  toast("Seviye atladın! Seviye "+player.level+" • +25 kredi");
+ }
+}
+
+function saveQuietly(){
+ try{localStorage.setItem("hypnos_save_v1",JSON.stringify(player));}catch(e){}
+}
+
+/* -------------------------------------------------------
+   PLANET EXPLORATION
+   ------------------------------------------------------- */
+
+function renderPlanets(){
+ const grid=document.getElementById("planetGrid");
+ if(!grid)return;
+ grid.innerHTML=PLANETS.map(planet=>{
+  const visited=player.visits.includes(planet.id);
+  const unlocked=planet.cost===0||visited||player.level>=Math.ceil(planet.cost/100);
+  return `<article class="card">
+   <div class="planet-art">${planet.icon}</div>
+   <div class="row"><h3>${planet.name}</h3><span class="tag">${visited?"KEŞFEDİLDİ":planet.cost===0?"AÇIK":"KİLİT "+planet.cost+" kredi"}</span></div>
+   <p class="muted">${planet.desc}</p>
+   <p class="small">Keşif ödülü: +${planet.reward} kredi</p>
+   <button class="primary" ${unlocked?"":"disabled"} onclick="explorePlanet('${planet.id}')">${visited?"Tekrar keşfet":unlocked?"Keşfet":"Seviye "+Math.ceil(planet.cost/100)+" gerekli"}</button>
+  </article>`;
+ }).join("");
+}
+
+function explorePlanet(id){
+ const planet=PLANETS.find(p=>p.id===id);
+ if(!planet)return;
+ const requiredLevel=Math.ceil(planet.cost/100);
+ if(player.level<requiredLevel){toast("Bu gezegen için seviye "+requiredLevel+" gerekli.");return;}
+ const first=!player.visits.includes(id);
+ if(first){
+  player.visits.push(id);
+  player.coins+=planet.reward;
+  player.xp+=35;
+  player.daily=Math.min(4,player.daily+1);
+  toast(planet.name+" keşfedildi! +"+planet.reward+" kredi");
+ }else{
+  const reward=Math.max(5,Math.floor(planet.reward/3));
+  player.coins+=reward;
+  player.xp+=10;
+  toast("Yeniden keşif: +"+reward+" kredi");
+ }
+ checkLevelUp();
+ saveQuietly();
+ renderAll();
+}
+
+/* -------------------------------------------------------
+   MARKET AND ITEM PURCHASES
+   ------------------------------------------------------- */
+
+function renderMarket(){
+ const grid=document.getElementById("marketGrid");
+ if(!grid)return;
+ const search=(document.getElementById("itemSearch")?.value||"").toLocaleLowerCase("tr-TR");
+ const filtered=ITEMS.filter(item=>(item.name+" "+item.type).toLocaleLowerCase("tr-TR").includes(search));
+ grid.innerHTML=filtered.map(item=>{
+  const owned=player.inventory.includes(item.id);
+  return `<article class="card">
+   <div class="row"><span class="item-icon">${item.icon}</span><span class="tag">${item.type}</span></div>
+   <h3>${item.name}</h3><p class="small">${item.description}</p>
+   <div class="row"><b>🪙 ${item.price}</b><button class="primary" ${owned||player.coins<item.price?"disabled":""} onclick="buyItem('${item.id}')">${owned?"Sahipsin": "Satın al"}</button></div>
+  </article>`;
+ }).join("")||"<p class='muted'>Aramana uygun eşya bulunamadı.</p>";
+}
+
+function buyItem(id){
+ const item=getItem(id);
+ if(!item)return;
+ if(player.inventory.includes(id)){toast("Bu eşya zaten çantanda.");return;}
+ if(player.coins<item.price){toast("Yeterli kredin yok.");return;}
+ player.coins-=item.price;
+ player.inventory.push(id);
+ player.buys++;
+ player.xp+=5;
+ checkLevelUp();
+ saveQuietly();
+ renderAll();
+ toast(item.name+" satın alındı!");
+}
+
+function getItem(id){return ITEMS.find(item=>item.id===id);}
+
+/* -------------------------------------------------------
+   INVENTORY AND EQUIPMENT
+   ------------------------------------------------------- */
+
+function renderInventory(){
+ const grid=document.getElementById("inventoryGrid");
+ if(!grid)return;
+ if(player.inventory.length===0){
+  grid.innerHTML="<div class='card'><h3>Çantan boş</h3><p class='muted'>Market bölümünden eşya satın alabilirsin.</p></div>";
+  return;
+ }
+ grid.innerHTML=player.inventory.map(id=>{
+  const item=getItem(id);
+  if(!item)return "";
+  const equipped=player.equipped===id;
+  const usable=item.type==="Ekipman"||item.type==="Evcil dost";
+  return `<article class="card">
+   <div class="item-icon">${item.icon}</div><h3>${item.name}</h3>
+   <p class="small">${item.type}</p>
+   ${usable?`<button onclick="equipItem('${id}')">${equipped?"Takılı ✓":"Kuşan / seç"}</button>`:"<span class='tag'>Çantada</span>"}
+  </article>`;
+ }).join("");
+}
+
+function equipItem(id){
+ const item=getItem(id);
+ if(!item||!player.inventory.includes(id))return;
+ if(item.type!=="Ekipman"&&item.type!=="Evcil dost"){toast("Bu eşya kuşanılamaz.");return;}
+ player.equipped=id;
+ saveQuietly();
+ renderAll();
+ toast(item.name+" aktif edildi.");
+}
+
+/* -------------------------------------------------------
+   MISSIONS
+   ------------------------------------------------------- */
+
+function missionProgress(mission){
+ if(mission.type==="focus")return player.focusClicks;
+ if(mission.type==="visits")return player.visits.length;
+ if(mission.type==="buys")return player.buys;
+ return 0;
+}
+
+function renderMissions(){
+ const grid=document.getElementById("missionGrid");
+ if(!grid)return;
+ grid.innerHT

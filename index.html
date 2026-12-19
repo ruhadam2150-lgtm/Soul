@@ -9,6 +9,10 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;color:var(--txt);font-family:"Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#1b2670,var(--bg) 65%) fixed}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:tw 4s ease-in-out infinite alternate}
+body::before{background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,#0000),radial-gradient(1px 1px at 120px 80px,#bde,#0000),radial-gradient(1.5px 1.5px at 190px 150px,#fff,#0000);background-size:230px 190px}
+body::after{background:radial-gradient(1px 1px at 60px 120px,#fff,#0000),radial-gradient(2px 2px at 150px 40px,#ffe9a8,#0000);background-size:170px 210px;animation-delay:-2s}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
 main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:1fr 1fr}
 header{grid-column:1/-1;text-align:center;padding-top:8px}
 h1{margin:0;font-size:1.6rem}
@@ -19,36 +23,61 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .wide{grid-column:1/-1}
 h2{margin:0 0 10px;font-size:1.05rem;color:var(--acc)}
 .hero{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;position:relative;overflow:hidden}
-#orb{width:200px;height:200px;border-radius:50%;border:0;cursor:pointer;font-size:5.5rem;background:radial-gradient(circle at 32% 30%,#7be9ff,#3b5bdb 55%,#1a1f5e);box-shadow:0 0 50px #3b5bdb88,inset -14px -14px 30px #0008;transition:transform .08s;position:relative}
-#orb::after{content:"";position:absolute;inset:-18px -40px;border:2px solid #5de4ff44;border-radius:50%;transform:rotate(-18deg);pointer-events:none}
+#orb{width:200px;height:200px;border-radius:50%;border:0;cursor:pointer;font-size:5.5rem;background:radial-gradient(circle at 32% 30%,#7be9ff,#3b5bdb 55%,#1a1f5e);box-shadow:0 0 50px #3b5bdb88,inset -14px -14px 30px #0008;transition:transform .08s;position:relative;animation:glow 3s ease-in-out infinite}
+#orb::after{content:"";position:absolute;inset:-18px -40px;border:2px solid #5de4ff44;border-radius:50%;transform:rotate(-18deg);pointer-events:none;animation:orbit 16s linear infinite}
 #orb:active{transform:scale(.94)}
-#pet{position:absolute;right:16px;bottom:14px;width:76px;height:76px;animation:bob 2s ease-in-out infinite}
+#orb.pl{background:none;box-shadow:none;animation:none;padding:0;filter:drop-shadow(0 0 26px var(--pc))}
+#orb.pl::after{display:none}
+#orb svg{width:100%;height:100%;overflow:visible}
+#orb.pl svg{animation:float 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 85px #5de4ffaa,inset -14px -14px 30px #0008}}
+@keyframes orbit{to{transform:rotate(342deg)}}
+@keyframes float{50%{transform:translateY(-9px)}}
+#pet{position:absolute;right:16px;bottom:14px;width:76px;height:76px}
 #pet svg{width:100%;height:100%}
-@keyframes bob{50%{transform:translateY(-8px)}}
+.an-bob{animation:float 2s ease-in-out infinite}
+.an-wob{animation:wob 1.6s ease-in-out infinite}
+.an-hop{animation:hop 1.1s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scaleY(1.08)}60%{transform:translateY(0) scaleY(.9)}}
 .hint{margin-top:26px;color:var(--mut);font-size:.9rem}
 .fl{position:absolute;color:var(--ok);font-weight:bold;pointer-events:none;animation:up .8s forwards}
 @keyframes up{to{transform:translateY(-60px);opacity:0}}
 .g2{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);border-radius:8px}
+.row.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.03);background:#1c2766}}
 .info{display:flex;align-items:center;gap:10px}
 .ic{width:42px;height:42px;flex:none}
+.done .ic{animation:bobs 3s ease-in-out infinite}
+@keyframes bobs{50%{transform:translateY(-3px)}}
 .row small{display:block;color:var(--mut);margin-top:2px}
 .lv{color:var(--warn);font-size:.85rem;margin-left:4px}
 button{font:inherit}
 .buy{background:#1c2766;color:var(--txt);border:1px solid var(--acc);border-radius:9px;padding:8px 12px;cursor:pointer;min-width:112px;white-space:nowrap}
 .buy:hover:not(:disabled){background:#27358a}
 .buy:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line)}
-.done .buy{border-color:var(--ok);color:var(--ok);opacity:1}
+.done .buy{border-color:var(--ok);color:var(--ok)}
+.rbx{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rbx small{display:block;color:var(--mut);margin-top:3px}
+#rbb{border-color:#ff4fd8}
+#fx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:20;background:radial-gradient(circle,#fff,#7be0ff88 40%,#0000 70%)}
+#fx.go{animation:burst 1.2s}
+@keyframes burst{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(2.6)}}
 footer{grid-column:1/-1;text-align:center}
 #adm{background:none;border:0;color:var(--mut);cursor:pointer;font-size:.8rem}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-.box{background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:18px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
-.box label{display:block;margin:10px 0 4px;color:var(--mut);font-size:.9rem}
-.box input,.box select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#080d24;color:var(--txt);font:inherit}
+.box{background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.box h3{margin:16px 0 2px;font-size:.9rem;color:var(--warn)}
+.box label{display:block;margin:8px 0 3px;color:var(--mut);font-size:.85rem}
+.box input,.box select,.box textarea{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#080d24;color:var(--txt);font:inherit}
 .box .buy{margin-top:8px;width:100%}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2766;border:1px solid var(--ok);padding:9px 16px;border-radius:10px;z-index:10}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ainfo{background:#080d24;border-radius:8px;padding:8px;font-size:.8rem;color:var(--ok);white-space:pre-wrap;margin:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2766;border:1px solid var(--ok);padding:9px 16px;border-radius:10px;z-index:30;animation:tin .25s}
+@keyframes tin{from{opacity:0;margin-bottom:-14px}}
 @media(max-width:700px){main,.g2{grid-template-columns:1fr}.hero{grid-row:auto;min-height:300px}}
-@media(prefers-reduced-motion:reduce){.fl{display:none}#pet{animation:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fl,#fx{display:none}}
 </style>
 </head>
 <body>
@@ -59,22 +88,28 @@ footer{grid-column:1/-1;text-align:center}
       <div>Kristal<br><span id="k">0</span></div>
       <div>Saniyede<br><b id="ps">0</b></div>
       <div>Tıklama başına<br><b id="pc">1</b></div>
+      <div>Doğuş çarpanı<br><b id="rm">×1</b></div>
     </div>
   </header>
 
   <section class="hero" id="hero">
     <button id="orb" aria-label="Kristal topla">🪐</button>
     <div id="pet" hidden></div>
-    <div class="hint">Gezegene tıkla, kristal topla.</div>
+    <div class="hint">Gezegene tıkla, kristal topla. Keşfettiğin bir gezegeni seçersen tıkladığın gezegen o olur.</div>
   </section>
 
   <section><h2>Yükseltmeler</h2><div id="ups"></div></section>
   <section><h2>Eşyalar</h2><div id="its"></div></section>
   <section class="wide"><h2>Petler</h2><div id="pts" class="g2"></div></section>
+  <section class="wide">
+    <h2>Yeniden Doğuş</h2>
+    <div class="rbx"><div><b id="rbi"></b><small id="rbs"></small></div><button class="buy" id="rbb"></button></div>
+  </section>
   <section class="wide"><h2>Gezegenler</h2><div id="pls" class="g2"></div></section>
 
   <footer><button id="adm">⚙ Admin</button></footer>
 </main>
+<div id="fx"></div>
 
 <div class="modal" id="modal" hidden>
   <div class="box">
@@ -86,21 +121,31 @@ footer{grid-column:1/-1;text-align:center}
     </div>
     <div id="tools" hidden>
       <h2>Admin paneli</h2>
-      <label for="amt">Kristal ekle</label>
-      <input id="amt" type="number" value="1000000">
+      <pre id="ainfo"></pre>
+      <h3>Kaynaklar</h3>
+      <label for="amt">Kristal ekle</label><input id="amt" type="number" value="1000000">
       <button class="buy" id="addk">Kristal ekle</button>
-      <label for="mul">Kazanç çarpanı (1 = normal)</label>
-      <input id="mul" type="number" step="0.1" min="0">
+      <label for="wm">Zaman atla (dakika)</label><input id="wm" type="number" value="60">
+      <button class="buy" id="warp">Zaman atla</button>
+      <label for="mul">Kazanç çarpanı (1 = normal)</label><input id="mul" type="number" step="0.1" min="0">
       <button class="buy" id="setm">Çarpanı kaydet</button>
-      <label for="gr">Fiyat artış oranı (1.25 = her alımda %25)</label>
-      <input id="gr" type="number" step="0.01" min="1.01" max="3">
+      <label for="gr">Fiyat artış oranı (1.25 = her alımda %25)</label><input id="gr" type="number" step="0.01" min="1.01" max="3">
       <button class="buy" id="setg">Oranı kaydet</button>
-      <label for="gk">Eşya / pet ver</label>
+      <h3>Yeniden doğuş</h3>
+      <label for="rpn">RP ekle / çıkar</label><input id="rpn" type="number" value="10">
+      <div class="pr"><button class="buy" id="addrp">RP uygula</button><button class="buy" id="frb">Doğuşu zorla</button></div>
+      <h3>Ver / Al</h3>
       <select id="gk"></select>
-      <button class="buy" id="give">Seçileni ver</button>
-      <button class="buy" id="unlock">Tüm gezegenleri aç</button>
-      <button class="buy" id="all">Tüm eşya ve petleri ver</button>
+      <div class="pr"><button class="buy" id="give">Ver</button><button class="buy" id="take">Al</button></div>
+      <div class="pr"><button class="buy" id="unlock">Tüm gezegenler</button><button class="buy" id="all">Tüm eşya + pet</button></div>
+      <h3>Yükseltme seviyesi</h3>
+      <select id="lk"></select><input id="ln" type="number" min="0" value="10" style="margin-top:6px">
+      <button class="buy" id="setlv">Seviyeyi ayarla</button>
+      <h3>Kayıt</h3>
+      <textarea id="sv" rows="3" placeholder="Kayıt kodu"></textarea>
+      <div class="pr"><button class="buy" id="ex">Dışa aktar</button><button class="buy" id="im">İçe aktar</button></div>
       <button class="buy" id="reset">Oyunu sıfırla</button>
+      <button class="buy" id="lock">Paneli kilitle</button>
     </div>
     <button class="buy" id="close" style="margin-top:14px">Kapat</button>
   </div>
@@ -111,9 +156,13 @@ const KEY = "gezegen_kasifi_v2";
 // Şifrenin kendisi değil, tuzlu SHA-256 özeti burada durur.
 const ADMIN_HASH = "c08593b70b9a3655b9e134fe506837265dbd48cad512a88461b17c16c3d15e97";
 
-const ico = inner => '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">' + inner + '</svg>';
-const planetArt = (c, r) => ico('<circle cx="32" cy="32" r="17" fill="' + c + '"/><path d="M16 29q16 6 32 0" stroke="#0005" stroke-width="3" fill="none"/>' +
-  (r ? '<ellipse cx="32" cy="34" rx="29" ry="8" fill="none" stroke="' + r + '" stroke-width="3" transform="rotate(-20 32 32)"/>' : ''));
+const ico = i => '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">' + i + '</svg>';
+const ring = (r, h) => '<path transform="rotate(-20 32 32)" d="M3 32A29 8 0 0 ' + h + ' 61 32" fill="none" stroke="' + r + '" stroke-width="3.5"/>';
+const PA = (c, r, t) => (r ? ring(r, 1) : '') + '<circle cx="32" cy="32" r="18" fill="' + c + '"/>' + [
+  '<path d="M15 27q17 7 34 0M16 37q16 6 32 0" stroke="#0004" stroke-width="3" fill="none"/>',
+  '<circle cx="26" cy="27" r="4" fill="#0003"/><circle cx="38" cy="36" r="5" fill="#0003"/><circle cx="29" cy="40" r="2.5" fill="#0003"/>',
+  '<path d="M18 34q8-10 18-4t10 6" stroke="#fff6" stroke-width="3" fill="none"/>'][t % 3] +
+  '<circle cx="25" cy="24" r="7" fill="#fff" opacity=".15"/>' + (r ? ring(r, 0) : '');
 
 const UP = [
   {id:"click", name:"Tarama Gücü",    desc:"+1 kristal / tık", base:15},
@@ -137,9 +186,14 @@ const PL = [
   {id:"trap",n:"TRAPPIST-1e",c:"#5fbf7a",cost:3.5e12,ps:1.8e10},
   {id:"glie",n:"Gliese 581g",c:"#a46bd6",r:"#7a4fa6",cost:2.8e13,ps:1.4e11},
   {id:"hd",n:"HD 209458b",c:"#ff7a3d",cost:2.2e14,ps:1.1e12},
-  {id:"tau",n:"Tau Ceti f",c:"#f2e34f",r:"#c9b93a",cost:1.8e15,ps:9e12}
+  {id:"tau",n:"Tau Ceti f",c:"#f2e34f",r:"#c9b93a",cost:1.8e15,ps:9e12},
+  {id:"k452",n:"Kepler-452b",c:"#6ea84f",cost:1.5e16,ps:7.5e13},
+  {id:"k218",n:"K2-18b",c:"#5fd0c9",cost:1.2e17,ps:6e14},
+  {id:"wasp",n:"WASP-12b",c:"#2b1747",r:"#ff5a2b",cost:1e18,ps:5e15},
+  {id:"canc",n:"55 Cancri e",c:"#ff9d2b",cost:8e18,ps:4e16},
+  {id:"soul",n:"Soulara",c:"#b57bff",r:"#ffd36b",cost:7e19,ps:3.5e17},
+  {id:"kalp",n:"Evren Kalbi",c:"#ff4fd8",r:"#7be0ff",cost:6e20,ps:3e18}
 ];
-// Eşyalar: bir kez alınır, hep etkindir. all = tüm kazanç, click = tık, ps = pasif
 const IT = [
   {id:"fener",n:"Ruh Feneri",d:"Tık kazancı +%20",cost:1500,click:.2,
    art:ico('<rect x="22" y="18" width="20" height="30" rx="4" fill="#ffd36b"/><path d="M26 18q6-10 12 0" stroke="#aab4e0" stroke-width="3" fill="none"/><rect x="20" y="46" width="24" height="6" rx="2" fill="#7a5a1e"/><circle cx="32" cy="33" r="6" fill="#fff6c9"/>')},
@@ -150,160 +204,56 @@ const IT = [
   {id:"pelerin",n:"Kozmik Pelerin",d:"Tüm kazanç +%15",cost:1.5e5,all:.15,
    art:ico('<path d="M22 14h20l8 38H14z" fill="#8f5bff"/><circle cx="32" cy="14" r="4" fill="#ffd36b"/><circle cx="26" cy="36" r="2" fill="#fff"/><circle cx="38" cy="30" r="1.6" fill="#fff"/><circle cx="34" cy="44" r="2" fill="#fff"/>')},
   {id:"tac",n:"Yıldız Tacı",d:"Tüm kazanç +%40",cost:2e6,all:.4,
-   art:ico('<path d="M10 48l4-26 11 12 7-16 7 16 11-12 4 26z" fill="#ffd36b"/><circle cx="32" cy="38" r="3.5" fill="#ff6b81"/>')}
+   art:ico('<path d="M10 48l4-26 11 12 7-16 7 16 11-12 4 26z" fill="#ffd36b"/><circle cx="32" cy="38" r="3.5" fill="#ff6b81"/>')},
+  {id:"kalkan",n:"Gölge Kalkanı",d:"Tüm kazanç +%25",cost:2e7,all:.25,
+   art:ico('<path d="M32 8l20 6v16c0 14-9 22-20 26C21 52 12 44 12 30V14z" fill="#3a2a8f" stroke="#8f5bff" stroke-width="3"/><path d="M32 18v28M20 28h24" stroke="#8f5bff" stroke-width="3"/>')},
+  {id:"kum",n:"Zaman Kum Saati",d:"Pasif kazanç +%60",cost:1.5e8,ps:.6,
+   art:ico('<path d="M18 8h28M18 56h28" stroke="#c9d4ff" stroke-width="4"/><path d="M20 10q0 18 12 22-12 4-12 22M44 10q0 18-12 22 12 4 12 22" fill="none" stroke="#c9d4ff" stroke-width="2.5"/><path d="M24 52q8-8 16 0z" fill="#ffd36b"/><path d="M28 14h8l-4 10z" fill="#ffd36b"/>')},
+  {id:"kilic",n:"Hilal Kılıcı",d:"Tık kazancı +%120",cost:1.2e9,click:1.2,
+   art:ico('<path d="M42 6a26 26 0 1 0 16 36A21 21 0 0 1 42 6z" fill="#e8edff"/><rect x="8" y="46" width="6" height="14" rx="2" transform="rotate(35 11 53)" fill="#7a5a1e"/><circle cx="46" cy="22" r="2" fill="#5de4ff"/>')},
+  {id:"goz",n:"Kozmik Göz",d:"Tüm kazanç +%60",cost:2e10,all:.6,
+   art:ico('<path d="M4 32q28-26 56 0-28 26-56 0z" fill="#10206a" stroke="#5de4ff" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="#ff4fd8"/><circle cx="32" cy="32" r="4.5" fill="#06081a"/><circle cx="28" cy="28" r="2" fill="#fff"/>')}
 ];
-// Petler: istediğin kadarını alabilirsin, aynı anda biri yanında durur ve bonus verir
 const PT = [
-  {id:"jeli",n:"Jelibon",d:"Tık kazancı +%25",cost:800,click:.25,
+  {id:"jeli",n:"Jelibon",d:"Tık kazancı +%25",cost:800,click:.25,an:"bob",
    art:ico('<path d="M12 48c0-20 8-32 20-32s20 12 20 32z" fill="#6dffb0"/><circle cx="26" cy="38" r="5" fill="#fff"/><circle cx="38" cy="38" r="5" fill="#fff"/><circle cx="27" cy="39" r="2.5" fill="#06210f"/><circle cx="39" cy="39" r="2.5" fill="#06210f"/><path d="M32 16V8" stroke="#6dffb0" stroke-width="3"/><circle cx="32" cy="7" r="3.5" fill="#ffb347"/>')},
-  {id:"komet",n:"Kuyruklu Yavru",d:"Pasif kazanç +%25",cost:8000,ps:.25,
+  {id:"komet",n:"Kuyruklu Yavru",d:"Pasif kazanç +%25",cost:8000,ps:.25,an:"wob",
    art:ico('<path d="M4 54L34 32l-4 10z" fill="#5de4ff" opacity=".5"/><path d="M6 44L34 28l-2 8z" fill="#5de4ff" opacity=".35"/><circle cx="42" cy="28" r="14" fill="#ffd36b"/><circle cx="37" cy="26" r="2.4" fill="#2a1b00"/><circle cx="47" cy="26" r="2.4" fill="#2a1b00"/><path d="M38 33q4 4 8 0" stroke="#2a1b00" stroke-width="2" fill="none"/>')},
-  {id:"tavsan",n:"Ay Tavşanı",d:"Tüm kazanç +%15",cost:9e4,all:.15,
+  {id:"tavsan",n:"Ay Tavşanı",d:"Tüm kazanç +%15",cost:9e4,all:.15,an:"hop",
    art:ico('<ellipse cx="24" cy="16" rx="5" ry="13" fill="#c9d4ff"/><ellipse cx="40" cy="16" rx="5" ry="13" fill="#c9d4ff"/><circle cx="32" cy="40" r="18" fill="#e8edff"/><circle cx="25" cy="38" r="2.5" fill="#1a2260"/><circle cx="39" cy="38" r="2.5" fill="#1a2260"/><circle cx="32" cy="44" r="2" fill="#ff8fab"/><circle cx="42" cy="49" r="3" fill="#c9d4ff"/>')},
-  {id:"ejder",n:"Nebula Ejderi",d:"Tüm kazanç +%35",cost:1.5e6,all:.35,
+  {id:"ejder",n:"Nebula Ejderi",d:"Tüm kazanç +%35",cost:1.5e6,all:.35,an:"wob",
    art:ico('<path d="M6 30l18 4-6-18zM58 30l-18 4 6-18z" fill="#b57bff"/><ellipse cx="32" cy="38" rx="14" ry="16" fill="#8f5bff"/><path d="M25 24l-3-12 8 6zM39 24l3-12-8 6z" fill="#ffb347"/><circle cx="27" cy="34" r="3" fill="#ffe66b"/><circle cx="37" cy="34" r="3" fill="#ffe66b"/><path d="M27 44h10" stroke="#2a0a66" stroke-width="2.5"/>')},
-  {id:"kedi",n:"Kara Delik Kedisi",d:"Tüm kazanç +%75",cost:5e7,all:.75,
-   art:ico('<ellipse cx="32" cy="40" rx="29" ry="8" fill="none" stroke="#ff9d4d" stroke-width="3" transform="rotate(-14 32 40)"/><path d="M16 24l4-14 9 9zM48 24l-4-14-9 9z" fill="#141a40" stroke="#5de4ff" stroke-width="1.5"/><circle cx="32" cy="36" r="16" fill="#141a40" stroke="#5de4ff" stroke-width="1.5"/><circle cx="26" cy="34" r="3" fill="#7be0ff"/><circle cx="38" cy="34" r="3" fill="#7be0ff"/>')}
+  {id:"kedi",n:"Kara Delik Kedisi",d:"Tüm kazanç +%75",cost:5e7,all:.75,an:"bob",
+   art:ico('<ellipse cx="32" cy="40" rx="29" ry="8" fill="none" stroke="#ff9d4d" stroke-width="3" transform="rotate(-14 32 40)"/><path d="M16 24l4-14 9 9zM48 24l-4-14-9 9z" fill="#141a40" stroke="#5de4ff" stroke-width="1.5"/><circle cx="32" cy="36" r="16" fill="#141a40" stroke="#5de4ff" stroke-width="1.5"/><circle cx="26" cy="34" r="3" fill="#7be0ff"/><circle cx="38" cy="34" r="3" fill="#7be0ff"/>')},
+  {id:"kapl",n:"Pulsar Kaplumbağası",d:"Pasif kazanç +%80",cost:8e8,ps:.8,an:"bob",
+   art:ico('<rect x="14" y="42" width="9" height="9" rx="3" fill="#2fbf8f"/><rect x="37" y="42" width="9" height="9" rx="3" fill="#2fbf8f"/><path d="M8 44a24 24 0 0 1 48 0z" fill="#1b8f6a"/><path d="M18 44a14 14 0 0 1 28 0M25 44a7 7 0 0 1 14 0" fill="none" stroke="#7bffd0" stroke-width="2"/><circle cx="56" cy="40" r="6" fill="#2fbf8f"/><circle cx="58" cy="38" r="1.8" fill="#04201a"/>')},
+  {id:"bay",n:"Galaksi Baykuşu",d:"Tık kazancı +%100",cost:1.2e10,click:1,an:"wob",
+   art:ico('<path d="M16 26l3-14 10 9zM48 26l-3-14-10 9z" fill="#5a3fd6"/><ellipse cx="32" cy="38" rx="18" ry="20" fill="#7b5cff"/><circle cx="24" cy="32" r="7.5" fill="#fff"/><circle cx="40" cy="32" r="7.5" fill="#fff"/><circle cx="24" cy="32" r="3.4" fill="#10206a"/><circle cx="40" cy="32" r="3.4" fill="#10206a"/><path d="M29 38l3 7 3-7z" fill="#ffb347"/><path d="M23 50q9 6 18 0" stroke="#c3b3ff" stroke-width="2.5" fill="none"/>')},
+  {id:"anka",n:"Güneş Ankası",d:"Tüm kazanç +%100",cost:3e11,all:1,an:"hop",
+   art:ico('<path d="M32 4c6 11 15 15 15 30a15 15 0 0 1-30 0c0-9 5-11 7-18 2 5 4 6 8-12z" fill="#ff7a2b"/><path d="M32 26c5 7 9 9 9 15a9 9 0 0 1-18 0c0-6 4-8 9-15z" fill="#ffd36b"/><circle cx="28" cy="40" r="2" fill="#3b0d00"/><circle cx="36" cy="40" r="2" fill="#3b0d00"/><path d="M30 44l2 5 2-5z" fill="#ff3d3d"/>')},
+  {id:"yilan",n:"Evren Yılanı",d:"Tüm kazanç +%200",cost:5e13,all:2,an:"wob",
+   art:ico('<circle cx="30" cy="34" r="20" fill="none" stroke="#ff4fd8" stroke-width="9"/><circle cx="30" cy="34" r="20" fill="none" stroke="#ffd36b" stroke-width="2.5" stroke-dasharray="4 8"/><circle cx="48" cy="18" r="8" fill="#ff4fd8"/><circle cx="50" cy="16" r="2" fill="#fff"/><path d="M55 20l6 2-6 2" stroke="#ff3d3d" stroke-width="1.6" fill="none"/>')}
 ];
 
 const $ = id => document.getElementById(id);
-const def = () => ({k:0, lv:{click:0,probe:0,drill:0,mult:0}, pl:{}, it:{}, pets:{}, pet:"", adm:1, g:1.25});
-let s = def();
+const def = () => ({k:0, run:0, rp:0, rb:0, lv:{click:0,probe:0,drill:0,mult:0}, pl:{}, sel:"", it:{}, pets:{}, pet:"", adm:1, g:1.25});
+let s = def(), shSel = null, shPet = null, rc = false, aok = false;
 try { const r = localStorage.getItem(KEY); if (r) s = Object.assign(def(), JSON.parse(r)); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} };
 
 function fmt(n){
   if (n < 1000) return Number.isInteger(n) ? String(n) : n.toFixed(1);
-  const sf = ["","K","M","B","T","Qa"];
-  const i = Math.min(Math.floor(Math.log10(n)/3), 5);
+  const sf = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc"];
+  const i = Math.min(Math.floor(Math.log10(n)/3), 9);
   return (n / 10**(3*i)).toFixed(2) + sf[i];
 }
+function gain(n){ s.k += n; s.run += n; }
+const rpGain = () => Math.floor(Math.sqrt(s.run / 1e6));
+const rbm = () => 1 + 0.2 * s.rp;
 function bon(){
   let a = 0, c = 0, p = 0;
   IT.filter(x => s.it[x.id]).concat(PT.filter(x => x.id === s.pet)).forEach(x => { a += x.all||0; c += x.click||0; p += x.ps||0; });
   return {a, c, p};
 }
-const mult = () => (1 + 0.1*s.lv.mult) * s.adm;
-const perClick = () => (1 + s.lv.click) * mult() * (1 + bon().a + bon().c);
-const perSec = () => (s.lv.probe + 8*s.lv.drill + PL.reduce((a,p) => a + (s.pl[p.id] ? p.ps : 0), 0)) * mult() * (1 + bon().a + bon().p);
-const price = u => Math.ceil(u.base * Math.pow(s.g, s.lv[u.id]));                 // her yükseltmede fiyat artar
-const q = x => Math.ceil(x.cost * Math.pow(s.g, Object.keys(s.it).length + Object.keys(s.pets).length)); // her eşya/pet alımında artar
-
-function toast(t){
-  const d = document.createElement("div");
-  d.className = "toast"; d.textContent = t;
-  document.body.append(d);
-  setTimeout(() => d.remove(), 2200);
-}
-function row(box, key, art, name, desc, fn){
-  const d = document.createElement("div");
-  d.className = "row"; d.id = "r_" + key;
-  d.innerHTML = '<div class="info">' + art + '<div><b>' + name + '</b><span class="lv" id="lv_' + key + '"></span><small>' + desc + '</small></div></div><button class="buy" id="b_' + key + '"></button>';
-  $(box).append(d);
-  $("b_" + key).onclick = () => { fn(); upd(); save(); };
-}
-
-UP.forEach(u => row("ups", "u" + u.id, "", u.name, u.desc, () => {
-  const p = price(u); if (s.k >= p) { s.k -= p; s.lv[u.id]++; }
-}));
-IT.forEach(x => row("its", "i" + x.id, x.art, x.n, x.d, () => {
-  const c = q(x); if (!s.it[x.id] && s.k >= c) { s.k -= c; s.it[x.id] = 1; toast(x.n + " alındı!"); }
-}));
-PT.forEach(x => row("pts", "p" + x.id, x.art, x.n, x.d, () => {
-  if (s.pets[x.id]) { s.pet = x.id; return; }
-  const c = q(x); if (s.k >= c) { s.k -= c; s.pets[x.id] = 1; s.pet = x.id; toast(x.n + " artık yanında!"); }
-}));
-PL.forEach(p => row("pls", "l" + p.id, planetArt(p.c, p.r), p.n, "+" + fmt(p.ps) + " kristal / sn", () => {
-  if (!s.pl[p.id] && s.k >= p.cost) { s.k -= p.cost; s.pl[p.id] = 1; toast(p.n + " keşfedildi!"); }
-}));
-
-let shown = null;
-function upd(){
-  $("k").textContent = fmt(Math.floor(s.k));
-  $("ps").textContent = fmt(perSec());
-  $("pc").textContent = fmt(perClick());
-  UP.forEach(u => {
-    const p = price(u), b = $("b_u" + u.id);
-    $("lv_u" + u.id).textContent = " Sv." + s.lv[u.id];
-    b.textContent = "🔷 " + fmt(p); b.disabled = s.k < p;
-  });
-  IT.forEach(x => {
-    const on = !!s.it[x.id], c = q(x), b = $("b_i" + x.id);
-    $("r_i" + x.id).classList.toggle("done", on);
-    b.textContent = on ? "✔ Sahipsin" : "🔷 " + fmt(c); b.disabled = on || s.k < c;
-  });
-  PT.forEach(x => {
-    const own = !!s.pets[x.id], act = s.pet === x.id, c = q(x), b = $("b_p" + x.id);
-    $("r_p" + x.id).classList.toggle("done", act);
-    b.textContent = own ? (act ? "✔ Yanında" : "Yanıma al") : "🔷 " + fmt(c);
-    b.disabled = own ? act : s.k < c;
-  });
-  PL.forEach(p => {
-    const b = $("b_l" + p.id), on = !!s.pl[p.id];
-    $("r_l" + p.id).classList.toggle("done", on);
-    b.textContent = on ? "✔ Keşfedildi" : "🔷 " + fmt(p.cost); b.disabled = on || s.k < p.cost;
-  });
-  if (shown !== s.pet) {
-    shown = s.pet;
-    const x = PT.find(z => z.id === s.pet);
-    $("pet").hidden = !x; $("pet").innerHTML = x ? x.art : "";
-  }
-}
-
-$("orb").addEventListener("click", e => {
-  s.k += perClick();
-  const f = document.createElement("span"), r = $("hero").getBoundingClientRect();
-  f.className = "fl"; f.textContent = "+" + fmt(perClick());
-  f.style.left = (e.clientX - r.left - 10) + "px";
-  f.style.top = (e.clientY - r.top - 20) + "px";
-  $("hero").append(f);
-  f.addEventListener("animationend", () => f.remove());
-  upd();
-});
-
-let last = performance.now(), t5 = 0;
-setInterval(() => {
-  const now = performance.now(), dt = (now - last) / 1000;
-  last = now; t5 += dt;
-  s.k += perSec() * dt;
-  upd();
-  if (t5 > 5) { t5 = 0; save(); }
-}, 100);
-
-// ---- Admin paneli (bu dosyadaki kayda uygulanır) ----
-async function sha(t){
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-$("gk").innerHTML = IT.map(x => '<option value="i:' + x.id + '">Eşya: ' + x.n + '</option>').concat(PT.map(x => '<option value="p:' + x.id + '">Pet: ' + x.n + '</option>')).join("");
-$("adm").onclick = () => { $("modal").hidden = false; $("pw").value = ""; };
-$("close").onclick = () => { $("modal").hidden = true; $("lg").hidden = false; $("tools").hidden = true; };
-$("login").onclick = async () => {
-  if (!(window.crypto && crypto.subtle)) return toast("Admin için HTTPS veya localhost gerekli.");
-  const h = await sha("gk-soul:" + $("pw").value);
-  $("pw").value = "";
-  if (h !== ADMIN_HASH) return toast("Şifre yanlış.");
-  $("lg").hidden = true; $("tools").hidden = false;
-  $("mul").value = s.adm; $("gr").value = s.g;
-};
-$("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("login").click(); });
-const adm = (id, fn, msg) => { $(id).onclick = () => { fn(); upd(); save(); if (msg) toast(msg); }; };
-adm("addk", () => { s.k += Number($("amt").value) || 0; }, "Kristal eklendi.");
-adm("setm", () => { s.adm = Math.max(0, Number($("mul").value) || 1); }, "Çarpan kaydedildi.");
-adm("setg", () => { s.g = Math.min(3, Math.max(1.01, Number($("gr").value) || 1.25)); }, "Oran kaydedildi.");
-adm("unlock", () => PL.forEach(p => s.pl[p.id] = 1), "Tüm gezegenler açıldı.");
-adm("all", () => { IT.forEach(x => s.it[x.id] = 1); PT.forEach(x => s.pets[x.id] = 1); if (!s.pet) s.pet = PT[0].id; }, "Tüm eşya ve petler verildi.");
-adm("give", () => {
-  const [t, id] = $("gk").value.split(":");
-  if (t === "i") s.it[id] = 1; else { s.pets[id] = 1; s.pet = id; }
-}, "Verildi.");
-let rs = false;
-$("reset").onclick = () => {
-  if (!rs) { rs = true; $("reset").textContent = "Emin misin? Tekrar tıkla"; setTimeout(() => { rs = false; $("reset").textContent = "Oyunu sıfırla"; }, 3000); return; }
-  s = def(); rs = false; $("reset").textContent = "Oyunu sıfırla"; upd(); save(); toast("Oyun sıfırlandı.");
-};
-
-upd();
-</script>
-</body>
-</html>
+const mult = () => (1 + 0.1*s.lv.mult) * s.adm * rbm();
+const perClick = () => { const b = bon(); ret
